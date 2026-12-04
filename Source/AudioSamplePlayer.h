@@ -26,6 +26,7 @@ public:
     void trigger();      
     void start();      
     void stop();         
+    void rewind();
     void setGain(float newGain); 
 
 
@@ -71,12 +72,13 @@ private:
     std::atomic<bool> randomTriggerEnabled{ false };  
     std::atomic<float> minRandomInterval{ 5.0f };  
     std::atomic<float> maxRandomInterval{ 10.0f }; 
+    std::atomic<bool> needsRandomStart{ false };
 
     
     double samplesSinceLastTrigger = 0.0;
     double samplesToNextTrigger = 0.0;
     juce::Random random;
-    void rewind();
+   
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AudioSamplePlayer)
 };

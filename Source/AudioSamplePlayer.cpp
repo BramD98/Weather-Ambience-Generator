@@ -62,6 +62,11 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
         return;
     }
 
+    if (loopMode && needsRandomStart.exchange(false)) // Exchange puts the flag to the new value but returns the old one. So here puts back to false but returns true. No gaps between the swaps
+    {
+        position = random.nextInt(bufferLength);
+    }
+
     for (int i = 0; i < numSamples; ++i)
     {
         if (position >= bufferLength)
@@ -105,6 +110,7 @@ bool AudioSamplePlayer::loadBuffer(const juce::AudioBuffer<float>& newBuffer, do
     }
 
     isLoaded.store(true);
+    needsRandomStart.store(true);
     DBG("Buffer loaded: " + juce::String(buffer.getNumChannels()) + " channels, " +
         juce::String(buffer.getNumSamples()) + " samples");
 
@@ -208,7 +214,7 @@ void AudioSamplePlayer::scheduleNextRandomTrigger()
 
 void AudioSamplePlayer::rewind()
 {
-    position = 0.0f;
+    position = 0;
 }
 
 bool AudioSamplePlayer::getIsPlaying() const
