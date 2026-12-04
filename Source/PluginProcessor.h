@@ -74,30 +74,19 @@ public:
     // Loopers
     AmbienceSlot windSlot;
 
-    AudioSamplePlayer calmRainPlayer;
-    AudioSamplePlayer midRainPlayer;
-    AudioSamplePlayer heavyRainPlayer;
+    AmbienceSlot rainSlot;
 
-    AudioSamplePlayer calmFirePlayer;
-    AudioSamplePlayer midFirePlayer;
-    AudioSamplePlayer heavyFirePlayer;
+    AmbienceSlot fireSlot;
 
-    AudioSamplePlayer calmCityPlayer;
-    AudioSamplePlayer midCityPlayer;
-    AudioSamplePlayer heavyCityPlayer;
+    AmbienceSlot citySlot;
 
-    AudioSamplePlayer calmWaterPlayer;
-    AudioSamplePlayer midWaterPlayer;
-    AudioSamplePlayer heavyWaterPlayer;
+    AmbienceSlot waterSlot;
 
     //One Shots
     AudioSamplePlayer thunderPlayer;
     AudioSamplePlayer earthquakePlayer;
     AudioSamplePlayer beastPlayer;
-    CrossfadeComponent rainCrossfade;
-    CrossfadeComponent fireCrossfade;
-    CrossfadeComponent cityCrossfade;
-    CrossfadeComponent waterCrossfade;
+   
     
     FileLoader fileLoader;
     juce::dsp::StateVariableTPTFilter<float> lowPassFilter;
@@ -114,6 +103,7 @@ private:
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;
     float calculateSmartGainCompensation();
+  
   
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WeatherAmbienceGeneratorAudioProcessor)
 };

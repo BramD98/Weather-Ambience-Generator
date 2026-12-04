@@ -114,11 +114,6 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 	fileLoader.setSampleRate(sampleRate);
 	PrepareSamplePlayers(sampleRate,samplesPerBlock);
 
-	rainCrossfade.setPlayers(&calmRainPlayer, &midRainPlayer, &heavyRainPlayer);
-	fireCrossfade.setPlayers(&calmFirePlayer, &midFirePlayer, &heavyFirePlayer);
-	cityCrossfade.setPlayers(&calmCityPlayer, &midCityPlayer, &heavyCityPlayer);
-	waterCrossfade.setPlayers(&calmWaterPlayer, &midWaterPlayer, &heavyWaterPlayer);
-
 	juce::dsp::ProcessSpec spec;
 	spec.sampleRate = sampleRate;
 	spec.maximumBlockSize = juce::uint32(samplesPerBlock);
@@ -175,22 +170,15 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 
 	windSlot.setVolume(params.windGain);
 	windSlot.setIntensity(params.windCrossfade / 2.0f);
-	rainCrossfade.setMasterGain(params.rainGain);
-	rainCrossfade.setCrossfadeValue(params.rainCrossfade);
-	rainCrossfade.applyGains();
-
+	rainSlot.setVolume(params.rainGain);
+	rainSlot.setIntensity(params.rainCrossfade / 2.0f);
+	fireSlot.setVolume(params.fireGain);
+	fireSlot.setIntensity(params.fireCrossfade / 2.0f);
+	citySlot.setVolume(params.cityGain);
+	citySlot.setIntensity(params.cityCrossfade / 2.0f);
+	waterSlot.setVolume(params.waterGain);
+	waterSlot.setIntensity(params.waterCrossfade / 2.0f);
 	
-	fireCrossfade.setMasterGain(params.fireGain);
-	fireCrossfade.setCrossfadeValue(params.fireCrossfade);
-	fireCrossfade.applyGains();
-
-	cityCrossfade.setMasterGain(params.cityGain);
-	cityCrossfade.setCrossfadeValue(params.cityCrossfade);
-	cityCrossfade.applyGains();
-
-	waterCrossfade.setMasterGain(params.waterGain);
-	waterCrossfade.setCrossfadeValue(params.waterCrossfade);
-	waterCrossfade.applyGains();
 
 	thunderPlayer.setRandomTriggerEnabled(params.randomThunderToggle);
 	thunderPlayer.setRandomTriggerInterval(params.minIntThunder, params.maxIntThunder);
@@ -286,21 +274,21 @@ void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
 	fileLoader.registerPlayer("Mid Wind", &windSlot.getLayer(1));
 	fileLoader.registerPlayer("Heavy Wind", &windSlot.getLayer(2));
 
-	fileLoader.registerPlayer("Calm Rain", &calmRainPlayer);
-	fileLoader.registerPlayer("Mid Rain", &midRainPlayer);
-	fileLoader.registerPlayer("Heavy Rain", &heavyRainPlayer);
+	fileLoader.registerPlayer("Calm Rain", &rainSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Rain", &rainSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Rain", &rainSlot.getLayer(2));
 
-	fileLoader.registerPlayer("Calm Fire", &calmFirePlayer);
-	fileLoader.registerPlayer("Mid Fire", &midFirePlayer);
-	fileLoader.registerPlayer("Heavy Fire", &heavyFirePlayer);
+	fileLoader.registerPlayer("Calm Fire", &fireSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Fire", &fireSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Fire", &fireSlot.getLayer(2));
 
-	fileLoader.registerPlayer("Calm City", &calmCityPlayer);
-	fileLoader.registerPlayer("Mid City", &midCityPlayer);
-	fileLoader.registerPlayer("Heavy City", &heavyCityPlayer);
+	fileLoader.registerPlayer("Calm City", &citySlot.getLayer(0));
+	fileLoader.registerPlayer("Mid City", &citySlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy City", &citySlot.getLayer(2));
 
-	fileLoader.registerPlayer("Calm Water", &calmWaterPlayer);
-	fileLoader.registerPlayer("Mid Water", &midWaterPlayer);
-	fileLoader.registerPlayer("Heavy Water", &heavyWaterPlayer);
+	fileLoader.registerPlayer("Calm Water", &waterSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Water", &waterSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Water", &waterSlot.getLayer(2));
 
 	fileLoader.registerPlayer("Thunder", &thunderPlayer);
 	fileLoader.registerPlayer("Earthquake", &earthquakePlayer);
@@ -323,54 +311,59 @@ void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleR
 	fileLoader.loadFileForPlayer("Heavy Wind", windHeavyFile);
 
 	//Rain Loading
-	calmRainPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	rainSlot.prepare(sampleRate, samplesPerBlock);
+	rainSlot.setNumLayers(3);
+	
 	juce::File rainCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Rain/Calm_Rain.wav");
 	fileLoader.loadFileForPlayer("Calm Rain", rainCalmFile);
 
-	midRainPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	
 	juce::File rainMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Rain/Mid_Rain.wav");
 	fileLoader.loadFileForPlayer("Mid Rain", rainMidFile);
 
-	heavyRainPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	
 	juce::File rainHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Rain/Heavy_Rain.wav");
 	fileLoader.loadFileForPlayer("Heavy Rain", rainHeavyFile);
 
 	//Fire Loading
-	calmFirePlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	fireSlot.prepare(sampleRate, samplesPerBlock);
+	fireSlot.setNumLayers(3);
 	juce::File fireCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Fire/Calm_Fire.wav");
 	fileLoader.loadFileForPlayer("Calm Fire", fireCalmFile);
 
-	midFirePlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	
 	juce::File fireMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Fire/Mid_Fire.wav"); 
 	fileLoader.loadFileForPlayer("Mid Fire", fireMidFile);
 
-	heavyFirePlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	
 	juce::File fireHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Fire/Heavy_Fire.wav"); 
 	fileLoader.loadFileForPlayer("Heavy Fire", fireHeavyFile);
 
 	//City Loading
-	calmCityPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	citySlot.prepare(sampleRate, samplesPerBlock);
+	citySlot.setNumLayers(3);
+
 	juce::File cityCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Ambience/Calm_Amb.wav");
 	fileLoader.loadFileForPlayer("Calm City", cityCalmFile);
 
-	midCityPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
 	juce::File cityMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Ambience/Mid_Amb.wav");
 	fileLoader.loadFileForPlayer("Mid City", cityMidFile);
 
-	heavyCityPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
 	juce::File cityHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Ambience/Heavy_Amb.wav"); 
 	fileLoader.loadFileForPlayer("Heavy City", cityHeavyFile);
 
 	//Water Loading
-	calmWaterPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	waterSlot.prepare(sampleRate, samplesPerBlock);
+	waterSlot.setNumLayers(3);
+
 	juce::File waterCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Water/Calm_Water.wav"); 
 	fileLoader.loadFileForPlayer("Calm Water", waterCalmFile);
 
-	midWaterPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	
 	juce::File waterMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Water/Mid_Water.wav"); 
 	fileLoader.loadFileForPlayer("Mid Water", waterMidFile);
 
-	heavyWaterPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	
 	juce::File waterHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Water/Heavy_Water.wav");
 	fileLoader.loadFileForPlayer("Heavy Water", waterHeavyFile);
 
@@ -395,42 +388,17 @@ void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleR
 	beastPlayer.setLoopMode(false);
 	beastPlayer.setRandomTriggerEnabled(params.randomBeastToggle);
 
-	calmRainPlayer.start();
-	midRainPlayer.start();
-	heavyRainPlayer.start();
-
-	calmFirePlayer.start();
-	midFirePlayer.start();
-	heavyFirePlayer.start();
-
-	calmCityPlayer.start();
-	midCityPlayer.start();
-	heavyCityPlayer.start();
-
-	calmWaterPlayer.start();
-	midWaterPlayer.start();
-	heavyWaterPlayer.start();
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::ProcessSamplePlayers(juce::AudioBuffer<float>& buffer)
 {
 	windSlot.process(buffer);
+	rainSlot.process(buffer);
+	fireSlot.process(buffer);
+	citySlot.process(buffer);
+	waterSlot.process(buffer);
 
-	calmRainPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	midRainPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	heavyRainPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
 
-	calmFirePlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	midFirePlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	heavyFirePlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-
-	calmCityPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	midCityPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	heavyCityPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-
-	calmWaterPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	midWaterPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	heavyWaterPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
 
 
 	thunderPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
@@ -519,4 +487,6 @@ float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 
 	return 1.0f; // No compensation needed
 }
+
+
 
