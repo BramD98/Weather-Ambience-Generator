@@ -32,4 +32,6 @@ private:
 	int numLayers{ 1 };
 	float intensity{ 0.0f };
 	float volume{ 1.0f };
+
+	void updateLayersGains();
 };

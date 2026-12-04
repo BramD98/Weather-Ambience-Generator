@@ -45,11 +45,35 @@ void AmbienceSlot::process(juce::AudioBuffer<float>& buffer)
 
 int AmbienceSlot::getNumLayers() const
 {
-    return layers.size();
+    return numLayers;
 }
 
 AudioSamplePlayer& AmbienceSlot::getLayer(int index)
 {
     jassert(index >= 0 && index < maxLayers);
     return layers[index];
+}
+
+void AmbienceSlot::updateLayersGains()
+{
+    if (numLayers == 1)
+    {
+        layers[0].setGain(volume);
+        return;
+    }
+
+    const float position = intensity * static_cast<float>(numLayers - 1);
+    const int   lower = juce::jmin(static_cast<int>(position), numLayers - 2);
+    const float frac = position - static_cast<float>(lower);
+    const float angle = frac * juce::MathConstants<float>::halfPi;
+
+    for (int i = 0; i < numLayers; ++i)
+    {
+        float layerGain = 0.0f;
+
+        if (i == lower)          layerGain = std::cos(angle);
+        else if (i == lower + 1) layerGain = std::sin(angle);
+
+        layers[i].setGain(layerGain * volume);
+    }
 }
