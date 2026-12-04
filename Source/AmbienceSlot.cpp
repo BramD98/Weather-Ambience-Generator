@@ -60,6 +60,7 @@ void AmbienceSlot::updateLayersGains()
     if (numLayers == 1)
     {
         applyLayerGain(layers[0], volume);
+        return;
     }
 
     const float position = intensity * static_cast<float>(numLayers - 1);

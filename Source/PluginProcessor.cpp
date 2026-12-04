@@ -114,7 +114,6 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 	fileLoader.setSampleRate(sampleRate);
 	PrepareSamplePlayers(sampleRate,samplesPerBlock);
 
-	windCrossfade.setPlayers(&calmWindPlayer, &midWindPlayer, &strongWindPlayer);
 	rainCrossfade.setPlayers(&calmRainPlayer, &midRainPlayer, &heavyRainPlayer);
 	fireCrossfade.setPlayers(&calmFirePlayer, &midFirePlayer, &heavyFirePlayer);
 	cityCrossfade.setPlayers(&calmCityPlayer, &midCityPlayer, &heavyCityPlayer);
@@ -174,14 +173,10 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 	for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
 		params.smoothen();
 
-	
-	windCrossfade.setMasterGain(params.windGain);
-	windCrossfade.setCrossfadeValue(params.windCrossfade);
+	windSlot.setVolume(params.windGain);
+	windSlot.setIntensity(params.windCrossfade / 2.0f);
 	rainCrossfade.setMasterGain(params.rainGain);
 	rainCrossfade.setCrossfadeValue(params.rainCrossfade);
-
-
-	windCrossfade.applyGains();
 	rainCrossfade.applyGains();
 
 	
@@ -287,9 +282,9 @@ void WeatherAmbienceGeneratorAudioProcessor::setStateInformation(const void* dat
 
 void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
 {
-	fileLoader.registerPlayer("Calm Wind", &calmWindPlayer);
-	fileLoader.registerPlayer("Mid Wind", &midWindPlayer);
-	fileLoader.registerPlayer("Heavy Wind", &strongWindPlayer);
+	fileLoader.registerPlayer("Calm Wind", &windSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Wind", &windSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Wind", &windSlot.getLayer(2));
 
 	fileLoader.registerPlayer("Calm Rain", &calmRainPlayer);
 	fileLoader.registerPlayer("Mid Rain", &midRainPlayer);
@@ -316,15 +311,14 @@ void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
 void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleRate, int samplesPerBlock)
 {
 	//Wind Loading
-	calmWindPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
+	windSlot.prepare(sampleRate, samplesPerBlock);
+	windSlot.setNumLayers(3);
 	juce::File windCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Wind/Calm_Wind.wav");
 	fileLoader.loadFileForPlayer("Calm Wind", windCalmFile);
 
-	midWindPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
 	juce::File windMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Wind/Mid_Wind.wav");
 	fileLoader.loadFileForPlayer("Mid Wind", windMidFile);
 
-	strongWindPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
 	juce::File windHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Wind/Heavy_Wind.wav");
 	fileLoader.loadFileForPlayer("Heavy Wind", windHeavyFile);
 
@@ -400,11 +394,6 @@ void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleR
 	fileLoader.loadFileForPlayer("Beast", beastFile);
 	beastPlayer.setLoopMode(false);
 	beastPlayer.setRandomTriggerEnabled(params.randomBeastToggle);
-	
-
-	calmWindPlayer.start();
-	midWindPlayer.start();
-	strongWindPlayer.start();
 
 	calmRainPlayer.start();
 	midRainPlayer.start();
@@ -425,9 +414,7 @@ void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleR
 
 void WeatherAmbienceGeneratorAudioProcessor::ProcessSamplePlayers(juce::AudioBuffer<float>& buffer)
 {
-	calmWindPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	midWindPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
-	strongWindPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
+	windSlot.process(buffer);
 
 	calmRainPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
 	midRainPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());

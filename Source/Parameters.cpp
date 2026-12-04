@@ -260,38 +260,38 @@ void Parameters::reset() noexcept
 }
 void Parameters::update() noexcept
 {
-	windGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(windGainParam->get()));
+	windGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(windGainParam->get(),-80.0f));
 	windCrossfadeSmoother.setTargetValue(windCrossfadeParam->get());
 
-	rainGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(rainGainParam->get()));
+	rainGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(rainGainParam->get(), -80.0f));
 	rainCrossfadeSmoother.setTargetValue(rainCrossfadeParam->get());
 
-	fireGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(fireGainParam->get()));
+	fireGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(fireGainParam->get(), -80.0f));
 	fireCrossfadeSmoother.setTargetValue(fireCrossfadeParam->get());
 
-	cityGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(cityGainParam->get()));
+	cityGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(cityGainParam->get(), -80.0f));
 	cityCrossfadeSmoother.setTargetValue(cityCrossfadeParam->get());
 
-	waterGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(waterGainParam->get()));
+	waterGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(waterGainParam->get(), -80.0f));
 	waterCrossfadeSmoother.setTargetValue(waterCrossfadeParam->get());
 
 	randomThunderToggle = randomThunderToggleParam->get();
 
 	minIntThunder = minIntervalThunderParam->get();
 	maxIntThunder = maxIntervalThunderParam->get();
-	randomThunderGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomThunderGainParam->get()));
+	randomThunderGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomThunderGainParam->get(), -80.0f));
 
 	randomEarthquakeToggle = randomEarthquakeToggleParam->get();
 
 	minIntEarthquake = minIntervalEarthquakeParam->get();
 	maxIntEarthquake = maxIntervalEarthquakeParam->get();
-	randomEarthquakeGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomEarthquakeGainParam->get()));
+	randomEarthquakeGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomEarthquakeGainParam->get(), -80.0f));
 
 	randomBeastToggle = randomBeastToggleParam->get();
 
 	minIntBeast = minIntervalBeastParam->get();
 	maxIntBeast = maxIntervalBeastParam->get();
-	randomBeastGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomBeastGainParam->get()));
+	randomBeastGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomBeastGainParam->get(), -80.0f));
 
 	lowpassToggle = lowpassToggleParam->get();
 }

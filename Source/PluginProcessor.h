@@ -18,6 +18,7 @@
 #include "FileLoader.h"
 #include "CrossfadeComponent.h"
 #include "WeatherAudioMapper.h"
+#include "AmbienceSlot.h"
 
 
 
@@ -71,9 +72,7 @@ public:
     void updateWeatherParameters(const WeatherFetcher::WeatherData& data);
 
     // Loopers
-    AudioSamplePlayer calmWindPlayer;
-    AudioSamplePlayer midWindPlayer;
-    AudioSamplePlayer strongWindPlayer;
+    AmbienceSlot windSlot;
 
     AudioSamplePlayer calmRainPlayer;
     AudioSamplePlayer midRainPlayer;
@@ -95,8 +94,6 @@ public:
     AudioSamplePlayer thunderPlayer;
     AudioSamplePlayer earthquakePlayer;
     AudioSamplePlayer beastPlayer;
-
-    CrossfadeComponent windCrossfade;
     CrossfadeComponent rainCrossfade;
     CrossfadeComponent fireCrossfade;
     CrossfadeComponent cityCrossfade;
