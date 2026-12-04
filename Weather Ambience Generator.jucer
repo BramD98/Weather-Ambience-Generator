@@ -34,6 +34,9 @@
       <FILE id="lmKvnf" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
     </GROUP>
     <GROUP id="{86DEE6B8-7A6F-3BCA-30F9-BBD799547A9C}" name="Helpers">
+      <FILE id="Pw1ush" name="AmbienceSlot.cpp" compile="1" resource="0"
+            file="Source/AmbienceSlot.cpp"/>
+      <FILE id="UIrBOn" name="AmbienceSlot.h" compile="0" resource="0" file="Source/AmbienceSlot.h"/>
       <GROUP id="{6765CF74-C511-88C2-A8A9-DD4DA4F0EA6C}" name="AudioBuffers">
         <FILE id="K4uzLG" name="AudioSamplePlayer.cpp" compile="1" resource="0"
               file="Source/AudioSamplePlayer.cpp"/>
