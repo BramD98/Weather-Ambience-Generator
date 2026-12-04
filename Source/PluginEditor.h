@@ -16,7 +16,6 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 #include "FileLoader.h"
-#include "CrossfadeComponent.h"
 #include "ArcticLookAndFeel.h"
 #include "LoopComponent.h"
 #include "TriggerComponent.h"

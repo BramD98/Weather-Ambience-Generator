@@ -47,12 +47,6 @@
         <FILE id="V4Yr95" name="FileLoader.cpp" compile="1" resource="0" file="Source/FileLoader.cpp"/>
         <FILE id="CsSPol" name="FileLoader.h" compile="0" resource="0" file="Source/FileLoader.h"/>
       </GROUP>
-      <GROUP id="{45F8A696-9B5E-1251-02EE-204839D791F3}" name="Crossfades">
-        <FILE id="UVjcZB" name="CrossfadeComponent.cpp" compile="1" resource="0"
-              file="Source/CrossfadeComponent.cpp"/>
-        <FILE id="N2BMOd" name="CrossfadeComponent.h" compile="0" resource="0"
-              file="Source/CrossfadeComponent.h"/>
-      </GROUP>
       <GROUP id="{7BCAA5F3-441F-0CAE-D8CC-B3BD6127C961}" name="Parameters">
         <FILE id="P99bSC" name="Parameters.cpp" compile="1" resource="0" file="Source/Parameters.cpp"/>
         <FILE id="fHNmpP" name="Parameters.h" compile="0" resource="0" file="Source/Parameters.h"/>

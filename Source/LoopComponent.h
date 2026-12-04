@@ -9,7 +9,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "VerticalSliderALNF.h"
-#include "CrossfadeComponent.h"
+
 
 class LoopComponent : public juce::Component
 {

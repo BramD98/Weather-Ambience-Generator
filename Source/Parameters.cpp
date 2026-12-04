@@ -203,35 +203,35 @@ void Parameters::reset() noexcept
 {
 	windGain = 0.0f;
 	windGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(windGainParam->get()));
+		juce::Decibels::decibelsToGain(windGainParam->get(), -80.0f));
 
 	windCrossfade = 0.0f;
 	windCrossfadeSmoother.setCurrentAndTargetValue(windCrossfadeParam->get());
 
 	rainGain = 0.0f;
 	rainGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(rainGainParam->get()));
+		juce::Decibels::decibelsToGain(rainGainParam->get(), -80.0f));
 
 	rainCrossfade = 0.0f;
 	rainCrossfadeSmoother.setCurrentAndTargetValue(rainCrossfadeParam->get());
 
 	fireGain = 0.0f;
 	fireGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(fireGainParam->get()));
+		juce::Decibels::decibelsToGain(fireGainParam->get(), -80.0f));
 
 	fireCrossfade = 0.0f;
 	fireCrossfadeSmoother.setCurrentAndTargetValue(fireCrossfadeParam->get());
 
 	cityGain = 0.0f;
 	cityGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(cityGainParam->get()));
+		juce::Decibels::decibelsToGain(cityGainParam->get(), -80.0f));
 
 	cityCrossfade = 0.0f;
 	cityCrossfadeSmoother.setCurrentAndTargetValue(cityCrossfadeParam->get());
 
 	waterGain = 0.0f;
 	waterGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(waterGainParam->get()));
+		juce::Decibels::decibelsToGain(waterGainParam->get(), -80.0f));
 
 	waterCrossfade = 0.0f;
 	waterCrossfadeSmoother.setCurrentAndTargetValue(waterCrossfadeParam->get());
@@ -241,21 +241,21 @@ void Parameters::reset() noexcept
 
 	randomThunderGain = 0.0f;
 	randomThunderGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(randomThunderGainParam->get()));
+		juce::Decibels::decibelsToGain(randomThunderGainParam->get(), -80.0f));
 
 	minIntEarthquake = 5.0f;
 	maxIntEarthquake = 15.0f;
 
 	randomEarthquakeGain = 0.0f;
 	randomEarthquakeGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(randomEarthquakeGainParam->get()));
+		juce::Decibels::decibelsToGain(randomEarthquakeGainParam->get(), -80.0f));
 
 	minIntBeast = 5.0f;
 	maxIntBeast = 15.0f;
 
 	randomBeastGain = 0.0f;
 	randomBeastGainSmoother.setCurrentAndTargetValue(
-		juce::Decibels::decibelsToGain(randomBeastGainParam->get()));
+		juce::Decibels::decibelsToGain(randomBeastGainParam->get(), -80.0f));
 
 }
 void Parameters::update() noexcept

@@ -16,7 +16,6 @@
 #include "WeatherManager.h"
 #include "AudioSamplePlayer.h"
 #include "FileLoader.h"
-#include "CrossfadeComponent.h"
 #include "WeatherAudioMapper.h"
 #include "AmbienceSlot.h"
 
