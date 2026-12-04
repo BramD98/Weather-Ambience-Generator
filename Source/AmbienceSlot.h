@@ -34,4 +34,5 @@ private:
 	float volume{ 1.0f };
 
 	void updateLayersGains();
+	void applyLayerGain(AudioSamplePlayer& layer, float targetGain);
 };

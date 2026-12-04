@@ -233,3 +233,8 @@ void AudioSamplePlayer::clear()
     samplesSinceLastTrigger = 0.0;
     samplesToNextTrigger = 0.0;
 }
+
+bool AudioSamplePlayer::isSilent() const
+{
+    return gainSmoother.getTargetValue() == 0.0f && !gainSmoother.isSmoothing();
+}

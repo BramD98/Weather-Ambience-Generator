@@ -35,6 +35,7 @@ void AmbienceSlot::setVolume(float newVolumeLinear)
 
 void AmbienceSlot::process(juce::AudioBuffer<float>& buffer)
 {
+    updateLayersGains();
     const int numSamples = buffer.getNumSamples();
 
     for (int i{ 0 }; i < numLayers; ++i)
@@ -58,8 +59,7 @@ void AmbienceSlot::updateLayersGains()
 {
     if (numLayers == 1)
     {
-        layers[0].setGain(volume);
-        return;
+        applyLayerGain(layers[0], volume);
     }
 
     const float position = intensity * static_cast<float>(numLayers - 1);
@@ -70,10 +70,19 @@ void AmbienceSlot::updateLayersGains()
     for (int i = 0; i < numLayers; ++i)
     {
         float layerGain = 0.0f;
-
         if (i == lower)          layerGain = std::cos(angle);
         else if (i == lower + 1) layerGain = std::sin(angle);
 
-        layers[i].setGain(layerGain * volume);
+        applyLayerGain(layers[i], layerGain * volume);
     }
+}
+
+void AmbienceSlot::applyLayerGain(AudioSamplePlayer& layer, float targetGain)
+{
+    layer.setGain(targetGain);
+
+    if (targetGain > 0.0f && !layer.getIsPlaying())
+        layer.start();
+    else if (targetGain <= 0.0f && layer.getIsPlaying() && layer.isSilent())
+        layer.stop();
 }

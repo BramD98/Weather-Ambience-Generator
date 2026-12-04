@@ -43,6 +43,7 @@ public:
     bool getIsPlaying() const;
 
     void clear();
+    bool isSilent() const;
 
 private:
     void scheduleNextRandomTrigger();
@@ -59,7 +60,7 @@ private:
     
     int position = 0;
     bool isPlaying = false;
-    juce::LinearSmoothedValue<float> gainSmoother{ 1.0f };
+    juce::LinearSmoothedValue<float> gainSmoother{ 0.0f };
 
     
    std::atomic<bool> isLoaded = false;
