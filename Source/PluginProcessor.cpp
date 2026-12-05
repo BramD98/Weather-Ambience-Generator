@@ -21,6 +21,14 @@ static juce::String loadApiKey()
 	return apiTxtFile.loadFileAsString().trim();
 }
 
+static juce::File getDefaultSoundSetFolder()
+{
+	auto exeFile = juce::File::getSpecialLocation(juce::File::currentExecutableFile);
+	return exeFile.getParentDirectory()
+		.getChildFile("SoundSets")
+		.getChildFile("Default");
+}
+
 //==============================================================================
 WeatherAmbienceGeneratorAudioProcessor::WeatherAmbienceGeneratorAudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
