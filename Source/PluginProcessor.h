@@ -91,6 +91,8 @@ public:
     FileLoader fileLoader;
     juce::dsp::StateVariableTPTFilter<float> lowPassFilter;
     juce::dsp::Limiter<float> limiter;
+
+    bool loadFileIntoPlayer(AudioSamplePlayer& player, const juce::File& file);
     
 
 

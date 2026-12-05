@@ -16,11 +16,6 @@ static const juce::StringArray oneShotCategories{
 
 FileLoader::FileLoader()
 {
-
-	formatManager.registerBasicFormats();
-
-
-
 	loadFilesButton.setButtonText("Load Audio Files");
 	loadFilesButton.onClick = [this] { showLoadFilesMenu();  };
 	addAndMakeVisible(loadFilesButton);
@@ -171,117 +166,20 @@ bool FileLoader::loadFileForPlayer(const juce::String& playerName, const juce::F
 
 	AudioSamplePlayer* player = it->second;
 
-	juce::AudioBuffer<float> preparedBuffer;
-	double sourceSampleRate = 0.0;
-
-	// Load and prepare the file
-	if (loadAndPrepareFile(file, preparedBuffer, sourceSampleRate))
+	if (onLoadFile == nullptr)
 	{
-		// Pass the buffer to the player
-		if (player->loadBuffer(preparedBuffer, sourceSampleRate))
-		{
-			loadedFiles[playerName] = file.getFileName();
-			updateSampleList();
-
-			DBG("Successfully loaded " + file.getFullPathName() + " for " + playerName);
-			return true;
-		}
-		else
-		{
-			DBG("Failed to load buffer for " + playerName);
-			return false;
-		}
-	}
-	else
-	{
-		DBG("Failed to read/prepare file: " + file.getFullPathName());
-		return false;
-	}
-}
-
-bool FileLoader::loadAndPrepareFile(const juce::File& file,
-	juce::AudioBuffer<float>& outBuffer,
-	double& outSourceSampleRate)
-{
-	auto* reader = formatManager.createReaderFor(file);
-	if (reader == nullptr)
-	{
-		DBG("Failed to create reader for file: " + file.getFullPathName());
+		DBG("FileLoader: onLoadFile is not connected");
 		return false;
 	}
 
-	std::unique_ptr<juce::AudioFormatReader> readerPtr(reader);
-
-	// Store the original sample rate
-	outSourceSampleRate = reader->sampleRate;
-
-	// Validate sample rate
-	if (currentSampleRate <= 0.0)
+	if (!onLoadFile(*player, file))
 	{
-		DBG("Warning: currentSampleRate not set, defaulting to 44100 Hz");
-		currentSampleRate = 44100.0;
+		DBG("Failed to load " + file.getFullPathName() + " for " + playerName);
+		return false;
 	}
 
-	// Check if we need resampling
-	if (std::abs(outSourceSampleRate - currentSampleRate) > 0.1)
-	{
-		// Calculate resampled length
-		double ratio = currentSampleRate / outSourceSampleRate;
-		int resampledLength = static_cast<int>(std::ceil(reader->lengthInSamples * ratio));
-
-		// Add safety margin to prevent buffer overruns
-		resampledLength += 16;
-
-		// Load original samples into temporary buffer
-		juce::AudioBuffer<float> tempBuffer;
-		tempBuffer.setSize(static_cast<int>(reader->numChannels),
-			static_cast<int>(reader->lengthInSamples));
-
-		if (!reader->read(&tempBuffer, 0, static_cast<int>(reader->lengthInSamples), 0, true, true))
-		{
-			DBG("Failed to read audio data from file");
-			return false;
-		}
-
-		// Resample to match current sample rate
-		outBuffer.setSize(static_cast<int>(reader->numChannels), resampledLength);
-		outBuffer.clear();
-
-		juce::LagrangeInterpolator interpolator;
-		for (int channel = 0; channel < tempBuffer.getNumChannels(); ++channel)
-		{
-			interpolator.reset();
-			int samplesWritten = interpolator.process(ratio,
-				tempBuffer.getReadPointer(channel),
-				outBuffer.getWritePointer(channel),
-				resampledLength - 16);
-
-			DBG("Channel " + juce::String(channel) + " wrote " + juce::String(samplesWritten) + " samples");
-		}
-
-		DBG("Resampled audio from " + juce::String(outSourceSampleRate) +
-			" Hz to " + juce::String(currentSampleRate) + " Hz");
-		DBG("Original length: " + juce::String(reader->lengthInSamples) +
-			", Resampled length: " + juce::String(resampledLength));
-
-		outSourceSampleRate = currentSampleRate;
-	}
-	else
-	{
-		// No resampling needed - direct load
-		outBuffer.setSize(static_cast<int>(reader->numChannels),
-			static_cast<int>(reader->lengthInSamples));
-
-		if (!reader->read(&outBuffer, 0, static_cast<int>(reader->lengthInSamples), 0, true, true))
-		{
-			DBG("Failed to read audio data from file");
-			return false;
-		}
-
-		DBG("Loaded audio directly at " + juce::String(outSourceSampleRate) + " Hz, " +
-			juce::String(outBuffer.getNumSamples()) + " samples");
-	}
-
+	loadedFiles[playerName] = file.getFileName();
+	updateSampleList();
 	return true;
 }
 
@@ -375,7 +273,7 @@ void FileLoader::openFileChooserForPlayer(const juce::String& playerName)
 	auto fileChooser = std::make_shared<juce::FileChooser>(
 		"Select audio file for " + playerName,
 		juce::File{},
-		"*.wav;*.mp3;*.aif;*.aiff;*.flac;*.ogg"
+		"* .wav; *.aif; *.aiff; *.flac"
 	);
 
 	auto chooserFlags = juce::FileBrowserComponent::openMode

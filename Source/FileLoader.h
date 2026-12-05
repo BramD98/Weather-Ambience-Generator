@@ -20,10 +20,9 @@ public:
     // Register a sample player with a name
     void registerPlayer(const juce::String& name, AudioSamplePlayer* player);
 
-    // Set the current sample rate for resampling
-    void setSampleRate(double sampleRate) { currentSampleRate = sampleRate; }
-
     bool loadFileForPlayer(const juce::String& playerName, const juce::File& file);
+    std::function<bool(AudioSamplePlayer&, const juce::File&)> onLoadFile;
+
 
 private:
     juce::TextButton loadFilesButton;
@@ -32,14 +31,7 @@ private:
     std::map<juce::String, juce::String> loadedFiles;
 
     std::map<juce::String, AudioSamplePlayer*> samplePlayers;
-    juce::AudioFormatManager formatManager;
-    double currentSampleRate = 44100.0;
-
-    // Core file loading with resampling
-    bool loadAndPrepareFile(const juce::File& file,
-        juce::AudioBuffer<float>& outBuffer,
-        double& outSourceSampleRate);
-   
+ 
     void updateSampleList();
     void showLoadFilesMenu();
     void openFileChooserForPlayer(const juce::String& playerName);

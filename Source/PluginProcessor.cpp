@@ -59,6 +59,10 @@ WeatherAmbienceGeneratorAudioProcessor::WeatherAmbienceGeneratorAudioProcessor()
 {
 	weatherManager = std::make_unique<WeatherManager>(loadApiKey());
 	FileLoaderRegisterPlayers();
+	fileLoader.onLoadFile = [this](AudioSamplePlayer& player, const juce::File& file)
+		{
+			return loadFileIntoPlayer(player, file);
+		};
 	lowPassFilter.setType(juce::dsp::StateVariableTPTFilterType::lowpass);
 }
 
@@ -130,8 +134,6 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 {
 	params.prepareToPlay(sampleRate);
 	params.reset();
-
-	fileLoader.setSampleRate(sampleRate);
 	PrepareSamplePlayers(sampleRate, samplesPerBlock);
 	if (sampleRate != loadedSampleRate)
 	{
@@ -291,6 +293,16 @@ void WeatherAmbienceGeneratorAudioProcessor::setStateInformation(const void* dat
 			}
 		}
 	}
+}
+
+bool WeatherAmbienceGeneratorAudioProcessor::loadFileIntoPlayer(AudioSamplePlayer& player, const juce::File& file)
+{
+	const double sampleRate = getSampleRate();
+
+	if (sampleRate <= 0.0)
+		return false;
+
+	return sampleLoader.loadFileIntoPlayer(file, player, sampleRate);
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
