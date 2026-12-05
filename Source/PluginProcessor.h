@@ -99,6 +99,8 @@ private:
     WeatherAudioMapper weatherMapper;
     void FileLoaderRegisterPlayers();
     void PrepareSamplePlayers(double sampleRate, int samplesPerBlock);
+    void loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, const juce::StringArray& playerNames);
+    void loadOneShotFolder(const juce::File& folder, const juce::String& playerName);
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;
     float calculateSmartGainCompensation();

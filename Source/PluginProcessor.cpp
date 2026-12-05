@@ -31,7 +31,7 @@ static juce::File getDefaultSoundSetFolder()
 }
 static juce::Array<juce::File> getSortedAudioFiles(const juce::File& folder)
 {
-	auto files = folder.findChildFiles(juce::File::findFiles, false, "*.wav;*.mp3;*.aif;*.aiff;*.flac");
+	auto files = folder.findChildFiles(juce::File::findFiles, false, "*.wav;*.aif;*.aiff;*.flac");
 
 	std::sort(files.begin(), files.end(),
 		[](const juce::File& a, const juce::File& b)
@@ -316,96 +316,68 @@ void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
 	fileLoader.registerPlayer("Beast", &beastPlayer);
 
 }
+void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, const juce::StringArray& playerNames)
+{
+	auto files = getSortedAudioFiles(folder);
+	const int numToLoad = juce::jmin(files.size(), playerNames.size());
 
+	if (numToLoad == 0)
+	{
+		DBG("No audio files in " + folder.getFullPathName());
+		return;
+	}
+
+	slot.setNumLayers(numToLoad);
+
+	for (int i = 0; i < numToLoad; ++i)
+		fileLoader.loadFileForPlayer(playerNames[i], files[i]);
+}
+
+void WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(const juce::File& folder, const juce::String& playerName)
+{
+	auto files = getSortedAudioFiles(folder);
+
+	if (files.isEmpty())
+	{
+		DBG("No audio files in " + folder.getFullPathName());
+		return;
+	}
+
+	fileLoader.loadFileForPlayer(playerName, files[0]);
+}
 void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleRate, int samplesPerBlock)
 {
-	//Wind Loading
+	const auto soundSet = getDefaultSoundSetFolder();
+	const auto loops = soundSet.getChildFile("Loops");
+	const auto oneShots = soundSet.getChildFile("OneShots");
+
 	windSlot.prepare(sampleRate, samplesPerBlock);
-	windSlot.setNumLayers(3);
-	juce::File windCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Wind/Calm_Wind.wav");
-	fileLoader.loadFileForPlayer("Calm Wind", windCalmFile);
+	loadLoopFolder(windSlot, loops.getChildFile("Wind"), { "Calm Wind", "Mid Wind", "Heavy Wind" });
 
-	juce::File windMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Wind/Mid_Wind.wav");
-	fileLoader.loadFileForPlayer("Mid Wind", windMidFile);
-
-	juce::File windHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Wind/Heavy_Wind.wav");
-	fileLoader.loadFileForPlayer("Heavy Wind", windHeavyFile);
-
-	//Rain Loading
 	rainSlot.prepare(sampleRate, samplesPerBlock);
-	rainSlot.setNumLayers(3);
-	
-	juce::File rainCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Rain/Calm_Rain.wav");
-	fileLoader.loadFileForPlayer("Calm Rain", rainCalmFile);
+	loadLoopFolder(rainSlot, loops.getChildFile("Rain"), { "Calm Rain", "Mid Rain", "Heavy Rain" });
 
-	
-	juce::File rainMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Rain/Mid_Rain.wav");
-	fileLoader.loadFileForPlayer("Mid Rain", rainMidFile);
-
-	
-	juce::File rainHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Rain/Heavy_Rain.wav");
-	fileLoader.loadFileForPlayer("Heavy Rain", rainHeavyFile);
-
-	//Fire Loading
 	fireSlot.prepare(sampleRate, samplesPerBlock);
-	fireSlot.setNumLayers(3);
-	juce::File fireCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Fire/Calm_Fire.wav");
-	fileLoader.loadFileForPlayer("Calm Fire", fireCalmFile);
+	loadLoopFolder(fireSlot, loops.getChildFile("Fire"), { "Calm Fire", "Mid Fire", "Heavy Fire" });
 
-	
-	juce::File fireMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Fire/Mid_Fire.wav"); 
-	fileLoader.loadFileForPlayer("Mid Fire", fireMidFile);
-
-	
-	juce::File fireHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Fire/Heavy_Fire.wav"); 
-	fileLoader.loadFileForPlayer("Heavy Fire", fireHeavyFile);
-
-	//City Loading
 	citySlot.prepare(sampleRate, samplesPerBlock);
-	citySlot.setNumLayers(3);
+	loadLoopFolder(citySlot, loops.getChildFile("City"), { "Calm City", "Mid City", "Heavy City" });
 
-	juce::File cityCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Ambience/Calm_Amb.wav");
-	fileLoader.loadFileForPlayer("Calm City", cityCalmFile);
-
-	juce::File cityMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Ambience/Mid_Amb.wav");
-	fileLoader.loadFileForPlayer("Mid City", cityMidFile);
-
-	juce::File cityHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Ambience/Heavy_Amb.wav"); 
-	fileLoader.loadFileForPlayer("Heavy City", cityHeavyFile);
-
-	//Water Loading
 	waterSlot.prepare(sampleRate, samplesPerBlock);
-	waterSlot.setNumLayers(3);
+	loadLoopFolder(waterSlot, loops.getChildFile("Water"), { "Calm Water", "Mid Water", "Heavy Water" });
 
-	juce::File waterCalmFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Water/Calm_Water.wav"); 
-	fileLoader.loadFileForPlayer("Calm Water", waterCalmFile);
-
-	
-	juce::File waterMidFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Water/Mid_Water.wav"); 
-	fileLoader.loadFileForPlayer("Mid Water", waterMidFile);
-
-	
-	juce::File waterHeavyFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/Water/Heavy_Water.wav");
-	fileLoader.loadFileForPlayer("Heavy Water", waterHeavyFile);
-
-	//Thunder Loading
 	thunderPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
-	juce::File thunderFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/OneShots/Thunder_OneShot.wav");
-	fileLoader.loadFileForPlayer("Thunder", thunderFile);
+	loadOneShotFolder(oneShots.getChildFile("Thunder"), "Thunder");
 	thunderPlayer.setLoopMode(false);
 	thunderPlayer.setRandomTriggerEnabled(params.randomThunderToggle);
 
-	//Earthquake Loading
 	earthquakePlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
-	juce::File earthquakeFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/OneShots/StoneRubble_OneShot.wav");
-	fileLoader.loadFileForPlayer("Earthquake", earthquakeFile);
+	loadOneShotFolder(oneShots.getChildFile("Earthquake"), "Earthquake");
 	earthquakePlayer.setLoopMode(false);
 	earthquakePlayer.setRandomTriggerEnabled(params.randomEarthquakeToggle);
 
-	// Beast Loading
 	beastPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
-	juce::File beastFile("C:/Users/bramd/Desktop/WeatherAmbGenerator/SFX/OneShots/Beast_Roar_OneShot.wav");
-	fileLoader.loadFileForPlayer("Beast", beastFile);
+	loadOneShotFolder(oneShots.getChildFile("Beast"), "Beast");
 	beastPlayer.setLoopMode(false);
 	beastPlayer.setRandomTriggerEnabled(params.randomBeastToggle);
 
