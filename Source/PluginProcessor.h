@@ -18,6 +18,7 @@
 #include "FileLoader.h"
 #include "WeatherAudioMapper.h"
 #include "AmbienceSlot.h"
+#include "SampleLoader.h"
 
 
 
@@ -99,13 +100,14 @@ private:
     WeatherAudioMapper weatherMapper;
     void FileLoaderRegisterPlayers();
     void PrepareSamplePlayers(double sampleRate, int samplesPerBlock);
-    void loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, const juce::StringArray& playerNames);
-    void loadOneShotFolder(const juce::File& folder, const juce::String& playerName);
+    void loadDefaultSoundSet(double sampleRate);
+    void loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate);
+    void loadOneShotFolder(AudioSamplePlayer& player,const juce::File& folder, double sampleRate);
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;
     float calculateSmartGainCompensation();
-    void loadDefaultSoundSet();
     double loadedSampleRate = 0.0;
+    SampleLoader sampleLoader;
   
   
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WeatherAmbienceGeneratorAudioProcessor)

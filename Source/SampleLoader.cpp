@@ -1,0 +1,69 @@
+/*
+  ==============================================================================
+
+    SampleLoader.cpp
+    Created: 5 Dec 2026 3:42:14pm
+    Author:  bramd
+
+  ==============================================================================
+*/
+
+#include "SampleLoader.h"
+
+SampleLoader::SampleLoader()
+{
+    formatManager.registerBasicFormats();
+}
+
+bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate)
+{
+    juce::AudioBuffer<float> buffer;
+
+    if (!readAndResample(file, targetSampleRate, buffer))
+        return false;
+
+    return player.loadBuffer(buffer, targetSampleRate);
+}
+
+bool SampleLoader::readAndResample(const juce::File& file, double targetSampleRate, juce::AudioBuffer<float>& outBuffer)
+{
+    std::unique_ptr<juce::AudioFormatReader> reader(formatManager.createReaderFor(file));
+
+    if (reader == nullptr)
+    {
+        DBG("Can't read audio file: " + file.getFullPathName());
+        return false;
+    }
+
+    const int numChannels = static_cast<int>(reader->numChannels);
+    const int sourceLength = static_cast<int>(reader->lengthInSamples);
+
+    juce::AudioBuffer<float> sourceBuffer(numChannels, sourceLength);
+    reader->read(&sourceBuffer, 0, sourceLength, 0, true, true);
+
+    // Same rate: no resampling needed
+    if (std::abs(reader->sampleRate - targetSampleRate) < 0.1)
+    {
+        outBuffer = std::move(sourceBuffer);
+        return true;
+    }
+
+    // Input samples per output sample. 44100 -> 48000 gives 0.919
+    const double speedRatio = reader->sampleRate / targetSampleRate;
+    const int outLength = static_cast<int>(sourceLength / speedRatio);
+
+    outBuffer.setSize(numChannels, outLength);
+
+    for (int channel = 0; channel < numChannels; ++channel)
+    {
+        juce::LagrangeInterpolator interpolator;
+        interpolator.process(speedRatio,
+            sourceBuffer.getReadPointer(channel),
+            outBuffer.getWritePointer(channel),
+            outLength,
+            sourceLength,
+            0);
+    }
+
+    return true;
+}

@@ -25,6 +25,9 @@
       <FILE id="Ah6U5F" name="Window_Open.png" compile="0" resource="1" file="Resources/Window_Open.png"/>
     </GROUP>
     <GROUP id="{895E372E-150C-B568-26E5-306235988641}" name="Source">
+      <FILE id="q0Mxdo" name="SampleLoader.cpp" compile="1" resource="0"
+            file="Source/SampleLoader.cpp"/>
+      <FILE id="ZPi1ah" name="SampleLoader.h" compile="0" resource="0" file="Source/SampleLoader.h"/>
       <FILE id="aRDYWI" name="PluginProcessor.cpp" compile="1" resource="0"
             file="Source/PluginProcessor.cpp"/>
       <FILE id="NvlRf8" name="PluginProcessor.h" compile="0" resource="0"

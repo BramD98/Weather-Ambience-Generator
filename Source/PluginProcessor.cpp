@@ -135,7 +135,7 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 	PrepareSamplePlayers(sampleRate, samplesPerBlock);
 	if (sampleRate != loadedSampleRate)
 	{
-		loadDefaultSoundSet();
+		loadDefaultSoundSet(sampleRate);
 		loadedSampleRate = sampleRate;
 	}
 
@@ -320,10 +320,10 @@ void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
 	fileLoader.registerPlayer("Beast", &beastPlayer);
 
 }
-void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, const juce::StringArray& playerNames)
+void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate)
 {
 	auto files = getSortedAudioFiles(folder);
-	const int numToLoad = juce::jmin(files.size(), playerNames.size());
+	const int numToLoad = juce::jmin(files.size(), AmbienceSlot::maxLayers);
 
 	if (numToLoad == 0)
 	{
@@ -334,10 +334,10 @@ void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, 
 	slot.setNumLayers(numToLoad);
 
 	for (int i = 0; i < numToLoad; ++i)
-		fileLoader.loadFileForPlayer(playerNames[i], files[i]);
+		sampleLoader.loadFileIntoPlayer(files[i], slot.getLayer(i), sampleRate);
 }
 
-void WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(const juce::File& folder, const juce::String& playerName)
+void WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(AudioSamplePlayer& player, const juce::File& folder, double sampleRate)
 {
 	auto files = getSortedAudioFiles(folder);
 
@@ -347,7 +347,7 @@ void WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(const juce::File&
 		return;
 	}
 
-	fileLoader.loadFileForPlayer(playerName, files[0]);
+	sampleLoader.loadFileIntoPlayer(files[0], player, sampleRate);
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleRate, int samplesPerBlock)
@@ -466,21 +466,21 @@ float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 	return 1.0f; // No compensation needed
 }
 
-void WeatherAmbienceGeneratorAudioProcessor::loadDefaultSoundSet()
+void WeatherAmbienceGeneratorAudioProcessor::loadDefaultSoundSet(double sampleRate)
 {
 	const auto soundSet = getDefaultSoundSetFolder();
 	const auto loops = soundSet.getChildFile("Loops");
 	const auto oneShots = soundSet.getChildFile("OneShots");
 
-	loadLoopFolder(windSlot, loops.getChildFile("Wind"), { "Calm Wind",  "Mid Wind",  "Heavy Wind" });
-	loadLoopFolder(rainSlot, loops.getChildFile("Rain"), { "Calm Rain",  "Mid Rain",  "Heavy Rain" });
-	loadLoopFolder(fireSlot, loops.getChildFile("Fire"), { "Calm Fire",  "Mid Fire",  "Heavy Fire" });
-	loadLoopFolder(citySlot, loops.getChildFile("City"), { "Calm City",  "Mid City",  "Heavy City" });
-	loadLoopFolder(waterSlot, loops.getChildFile("Water"), { "Calm Water", "Mid Water", "Heavy Water" });
+	loadLoopFolder(windSlot, loops.getChildFile("Wind"), sampleRate);
+	loadLoopFolder(rainSlot, loops.getChildFile("Rain"), sampleRate);
+	loadLoopFolder(fireSlot, loops.getChildFile("Fire"), sampleRate);
+	loadLoopFolder(citySlot, loops.getChildFile("City"), sampleRate);
+	loadLoopFolder(waterSlot, loops.getChildFile("Water"), sampleRate);
 
-	loadOneShotFolder(oneShots.getChildFile("Thunder"), "Thunder");
-	loadOneShotFolder(oneShots.getChildFile("Earthquake"), "Earthquake");
-	loadOneShotFolder(oneShots.getChildFile("Beast"), "Beast");
+	loadOneShotFolder(thunderPlayer,oneShots.getChildFile("Thunder"), sampleRate);
+	loadOneShotFolder(earthquakePlayer,oneShots.getChildFile("Earthquake"), sampleRate);
+	loadOneShotFolder(beastPlayer,oneShots.getChildFile("Beast"), sampleRate);
 }
 
 
