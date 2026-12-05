@@ -13,10 +13,12 @@
 
 static juce::String loadApiKey()
 {
-	juce::File apiTxtFile{ "C:/Users/bramd/Desktop/WeatherAmbGenerator/Weather Ambience Generator/apikey.txt" };
+	auto apiTxtFile = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
+		.getChildFile("Ambience Mixer")
+		.getChildFile("apikey.txt");
 	if (!apiTxtFile.existsAsFile())
 	{
-		DBG("Api file not found");
+		DBG("API key file not found: " + apiTxtFile.getFullPathName());
 		return {};
 	}
 	return apiTxtFile.loadFileAsString().trim();
