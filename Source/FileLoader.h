@@ -35,12 +35,6 @@ private:
     juce::AudioFormatManager formatManager;
     double currentSampleRate = 44100.0;
 
-    void showSampleSelectionMenu();
-    void loadFilesButtonClicked();
-    void loadNextSample(const std::vector<juce::String>& playerNames,
-        int currentIndex,
-        std::shared_ptr<int> totalLoaded);
-
     // Core file loading with resampling
     bool loadAndPrepareFile(const juce::File& file,
         juce::AudioBuffer<float>& outBuffer,
