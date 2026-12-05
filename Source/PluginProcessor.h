@@ -104,6 +104,8 @@ private:
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;
     float calculateSmartGainCompensation();
+    void loadDefaultSoundSet();
+    double loadedSampleRate = 0.0;
   
   
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WeatherAmbienceGeneratorAudioProcessor)

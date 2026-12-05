@@ -13,7 +13,7 @@
 
 static juce::String loadApiKey()
 {
-	juce::File apiTxtFile{"C:/Users/bramd/Desktop/WeatherAmbGenerator/Weather Ambience Generator/apikey.txt"};
+	juce::File apiTxtFile{ "C:/Users/bramd/Desktop/WeatherAmbGenerator/Weather Ambience Generator/apikey.txt" };
 	if (!apiTxtFile.existsAsFile())
 	{
 		DBG("Api file not found");
@@ -61,8 +61,7 @@ WeatherAmbienceGeneratorAudioProcessor::WeatherAmbienceGeneratorAudioProcessor()
 }
 
 WeatherAmbienceGeneratorAudioProcessor::~WeatherAmbienceGeneratorAudioProcessor()
-{
-}
+{}
 
 //==============================================================================
 const juce::String WeatherAmbienceGeneratorAudioProcessor::getName() const
@@ -114,8 +113,7 @@ int WeatherAmbienceGeneratorAudioProcessor::getCurrentProgram()
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::setCurrentProgram(int index)
-{
-}
+{}
 
 const juce::String WeatherAmbienceGeneratorAudioProcessor::getProgramName(int index)
 {
@@ -123,8 +121,7 @@ const juce::String WeatherAmbienceGeneratorAudioProcessor::getProgramName(int in
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::changeProgramName(int index, const juce::String& newName)
-{
-}
+{}
 
 //==============================================================================
 void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
@@ -133,7 +130,12 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 	params.reset();
 
 	fileLoader.setSampleRate(sampleRate);
-	PrepareSamplePlayers(sampleRate,samplesPerBlock);
+	PrepareSamplePlayers(sampleRate, samplesPerBlock);
+	if (sampleRate != loadedSampleRate)
+	{
+		loadDefaultSoundSet();
+		loadedSampleRate = sampleRate;
+	}
 
 	juce::dsp::ProcessSpec spec;
 	spec.sampleRate = sampleRate;
@@ -145,7 +147,7 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 	limiter.setThreshold(0.0f);
 	limiter.setRelease(50.0f);
 	limiter.prepare(spec);
-	
+
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::releaseResources()
@@ -199,7 +201,7 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 	citySlot.setIntensity(params.cityCrossfade / 2.0f);
 	waterSlot.setVolume(params.waterGain);
 	waterSlot.setIntensity(params.waterCrossfade / 2.0f);
-	
+
 
 	thunderPlayer.setRandomTriggerEnabled(params.randomThunderToggle);
 	thunderPlayer.setRandomTriggerInterval(params.minIntThunder, params.maxIntThunder);
@@ -221,18 +223,18 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 		buffer.applyGain(compensation);
 	}
 	juce::dsp::AudioBlock<float> block(buffer);
-	
+
 	juce::dsp::ProcessContextReplacing<float> context(block);
 	if (params.lowpassToggle)
 	{
-		
-		lowPassFilter.setCutoffFrequency(lowpassCutoffFreq); 
+
+		lowPassFilter.setCutoffFrequency(lowpassCutoffFreq);
 		lowPassFilter.process(context);
 	}
 	limiter.process(context);
 	protectYourEars(buffer);
 
-	
+
 }
 
 //==============================================================================
@@ -345,39 +347,24 @@ void WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(const juce::File&
 
 	fileLoader.loadFileForPlayer(playerName, files[0]);
 }
+
 void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleRate, int samplesPerBlock)
 {
-	const auto soundSet = getDefaultSoundSetFolder();
-	const auto loops = soundSet.getChildFile("Loops");
-	const auto oneShots = soundSet.getChildFile("OneShots");
-
 	windSlot.prepare(sampleRate, samplesPerBlock);
-	loadLoopFolder(windSlot, loops.getChildFile("Wind"), { "Calm Wind", "Mid Wind", "Heavy Wind" });
-
 	rainSlot.prepare(sampleRate, samplesPerBlock);
-	loadLoopFolder(rainSlot, loops.getChildFile("Rain"), { "Calm Rain", "Mid Rain", "Heavy Rain" });
-
 	fireSlot.prepare(sampleRate, samplesPerBlock);
-	loadLoopFolder(fireSlot, loops.getChildFile("Fire"), { "Calm Fire", "Mid Fire", "Heavy Fire" });
-
 	citySlot.prepare(sampleRate, samplesPerBlock);
-	loadLoopFolder(citySlot, loops.getChildFile("City"), { "Calm City", "Mid City", "Heavy City" });
-
 	waterSlot.prepare(sampleRate, samplesPerBlock);
-	loadLoopFolder(waterSlot, loops.getChildFile("Water"), { "Calm Water", "Mid Water", "Heavy Water" });
 
 	thunderPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
-	loadOneShotFolder(oneShots.getChildFile("Thunder"), "Thunder");
 	thunderPlayer.setLoopMode(false);
 	thunderPlayer.setRandomTriggerEnabled(params.randomThunderToggle);
 
 	earthquakePlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
-	loadOneShotFolder(oneShots.getChildFile("Earthquake"), "Earthquake");
 	earthquakePlayer.setLoopMode(false);
 	earthquakePlayer.setRandomTriggerEnabled(params.randomEarthquakeToggle);
 
 	beastPlayer.prepareSamplePlayer(sampleRate, samplesPerBlock);
-	loadOneShotFolder(oneShots.getChildFile("Beast"), "Beast");
 	beastPlayer.setLoopMode(false);
 	beastPlayer.setRandomTriggerEnabled(params.randomBeastToggle);
 
@@ -390,10 +377,6 @@ void WeatherAmbienceGeneratorAudioProcessor::ProcessSamplePlayers(juce::AudioBuf
 	fireSlot.process(buffer);
 	citySlot.process(buffer);
 	waterSlot.process(buffer);
-
-
-
-
 	thunderPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
 	earthquakePlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
 	beastPlayer.passSampleToBuffer(buffer, 0, buffer.getNumSamples());
@@ -418,7 +401,7 @@ void WeatherAmbienceGeneratorAudioProcessor::updateWeatherParameters(const Weath
 		return;
 	}
 
-	
+
 	auto audioParams = weatherMapper.mapWeatherToAudio(data);
 	// Convert linear gain (0-1) to decibels for the gain parameters
 	float windGainDB = juce::Decibels::gainToDecibels(audioParams.windGain, -80.0f);
@@ -450,7 +433,7 @@ void WeatherAmbienceGeneratorAudioProcessor::updateWeatherParameters(const Weath
 		rainCrossfadeParam->setValueNotifyingHost(normalizedRainCrossfade);
 		rainGainParam->setValueNotifyingHost(normalizedRainGain);
 
-		
+
 	}
 	else
 	{
@@ -460,9 +443,9 @@ void WeatherAmbienceGeneratorAudioProcessor::updateWeatherParameters(const Weath
 
 float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 {
-	
+
 	int activeCount = 0;
-	const float activeThreshold = juce::Decibels::decibelsToGain(- 40.0f); // dB as linear gain
+	const float activeThreshold = juce::Decibels::decibelsToGain(-40.0f); // dB as linear gain
 
 	if (params.windGain > activeThreshold) activeCount++;
 	if (params.rainGain > activeThreshold) activeCount++;
@@ -470,7 +453,7 @@ float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 	if (params.cityGain > activeThreshold) activeCount++;
 	if (params.waterGain > activeThreshold) activeCount++;
 
-	
+
 	if (activeCount >= 3)
 	{
 		// Gentle reduction: -1.5 dB for 3 elements, -3 dB for 4, -4.5 dB for 5
@@ -479,6 +462,23 @@ float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 	}
 
 	return 1.0f; // No compensation needed
+}
+
+void WeatherAmbienceGeneratorAudioProcessor::loadDefaultSoundSet()
+{
+	const auto soundSet = getDefaultSoundSetFolder();
+	const auto loops = soundSet.getChildFile("Loops");
+	const auto oneShots = soundSet.getChildFile("OneShots");
+
+	loadLoopFolder(windSlot, loops.getChildFile("Wind"), { "Calm Wind",  "Mid Wind",  "Heavy Wind" });
+	loadLoopFolder(rainSlot, loops.getChildFile("Rain"), { "Calm Rain",  "Mid Rain",  "Heavy Rain" });
+	loadLoopFolder(fireSlot, loops.getChildFile("Fire"), { "Calm Fire",  "Mid Fire",  "Heavy Fire" });
+	loadLoopFolder(citySlot, loops.getChildFile("City"), { "Calm City",  "Mid City",  "Heavy City" });
+	loadLoopFolder(waterSlot, loops.getChildFile("Water"), { "Calm Water", "Mid Water", "Heavy Water" });
+
+	loadOneShotFolder(oneShots.getChildFile("Thunder"), "Thunder");
+	loadOneShotFolder(oneShots.getChildFile("Earthquake"), "Earthquake");
+	loadOneShotFolder(oneShots.getChildFile("Beast"), "Beast");
 }
 
 
