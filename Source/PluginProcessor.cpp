@@ -9,6 +9,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 #include "ProtectYourEars.h"
+#include <algorithm>
 
 static juce::String loadApiKey()
 {
@@ -27,6 +28,18 @@ static juce::File getDefaultSoundSetFolder()
 	return exeFile.getParentDirectory()
 		.getChildFile("SoundSets")
 		.getChildFile("Default");
+}
+static juce::Array<juce::File> getSortedAudioFiles(const juce::File& folder)
+{
+	auto files = folder.findChildFiles(juce::File::findFiles, false, "*.wav;*.mp3;*.aif;*.aiff;*.flac");
+
+	std::sort(files.begin(), files.end(),
+		[](const juce::File& a, const juce::File& b)
+		{
+			return a.getFileName().compareNatural(b.getFileName()) < 0;
+		});
+
+	return files;
 }
 
 //==============================================================================
