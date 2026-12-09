@@ -178,7 +178,6 @@ bool FileLoader::loadFileForPlayer(const juce::String& playerName, const juce::F
 		return false;
 	}
 
-	loadedFiles[playerName] = file.getFileName();
 	updateSampleList();
 	return true;
 }
@@ -192,12 +191,18 @@ void FileLoader::updateSampleList()
 	{
 		for (auto& intensity : loopIntensities)
 		{
-			juce::String playerName = intensity + " " + category; // matches your registration
+			juce::String playerName = intensity + " " + category; // matches the registration
 
 			juce::String fileName = "_";
-			auto it = loadedFiles.find(playerName);
-			if (it != loadedFiles.end())
-				fileName = it->second;
+			auto it = samplePlayers.find(playerName);
+
+			if (it != samplePlayers.end())
+			{
+				const auto& file = it->second->getSourceFile();
+
+				if (file != juce::File{})
+					fileName = file.getFileName();
+			}
 
 			text += playerName + " : " + fileName + "\n";
 		}
@@ -209,9 +214,15 @@ void FileLoader::updateSampleList()
 		juce::String playerName = category;
 
 		juce::String fileName = "_";
-		auto it = loadedFiles.find(playerName);
-		if (it != loadedFiles.end())
-			fileName = it->second;
+		auto it = samplePlayers.find(playerName);
+
+		if (it != samplePlayers.end())
+		{
+			const auto& file = it->second->getSourceFile();
+
+			if (file != juce::File{})
+				fileName = file.getFileName();
+		}
 
 		text += playerName + " : " + fileName + "\n";
 	}

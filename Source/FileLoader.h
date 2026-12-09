@@ -28,7 +28,6 @@ private:
     juce::TextButton loadFilesButton;
   
     juce::TextEditor sampleList;
-    std::map<juce::String, juce::String> loadedFiles;
 
     std::map<juce::String, AudioSamplePlayer*> samplePlayers;
  
