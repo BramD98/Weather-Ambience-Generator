@@ -7,12 +7,16 @@
 #include "AudioSamplePlayer.h"
 #include <map>
 #include <memory>
+#include "AmbienceSlot.h"
 
 class FileLoader : public juce::Component
 {
 public:
     FileLoader();
     ~FileLoader() override;
+
+    void registerSlot(const juce::String& name, AmbienceSlot* slot);
+    std::function<bool(AmbienceSlot&, const juce::File&)> onLoadFolder;
 
     void paint(juce::Graphics& g) override;
     void resized() override;
@@ -34,6 +38,9 @@ private:
     void updateSampleList();
     void showLoadFilesMenu();
     void openFileChooserForPlayer(const juce::String& playerName);
+    std::map<juce::String, AmbienceSlot*> slots;
+    void openFolderChooserForSlot(const juce::String& slotName);
+    bool loadFolderForSlot(const juce::String& slotName, const juce::File& folder);
 
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FileLoader)

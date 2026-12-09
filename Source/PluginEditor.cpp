@@ -73,7 +73,10 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 		{
 			return audioProcessor.loadFileIntoPlayer(player, file);
 		};
-
+	fileLoader.onLoadFolder = [this](AmbienceSlot& slot, const juce::File& folder)
+		{
+			return audioProcessor.loadFolderIntoSlot(slot, folder);
+		};
 
 	addAndMakeVisible(thunderComponent);
 	thunderComponent.setPlayer(&audioProcessor.thunderPlayer);
@@ -250,6 +253,12 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::registerFileLoaderPlayers()
 	fileLoader.registerPlayer("Thunder", &audioProcessor.thunderPlayer);
 	fileLoader.registerPlayer("Earthquake", &audioProcessor.earthquakePlayer);
 	fileLoader.registerPlayer("Beast", &audioProcessor.beastPlayer);
+
+	fileLoader.registerSlot("Wind", &audioProcessor.windSlot);
+	fileLoader.registerSlot("Rain", &audioProcessor.rainSlot);
+	fileLoader.registerSlot("Fire", &audioProcessor.fireSlot);
+	fileLoader.registerSlot("City", &audioProcessor.citySlot);
+	fileLoader.registerSlot("Water", &audioProcessor.waterSlot);
 }
 
 

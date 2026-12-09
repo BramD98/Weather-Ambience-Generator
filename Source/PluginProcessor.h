@@ -92,6 +92,7 @@ public:
     juce::dsp::Limiter<float> limiter;
 
     bool loadFileIntoPlayer(AudioSamplePlayer& player, const juce::File& file);
+    bool loadFolderIntoSlot(AmbienceSlot& slot, const juce::File& folder);
     
 
 
@@ -101,7 +102,7 @@ private:
     WeatherAudioMapper weatherMapper;
     void PrepareSamplePlayers(double sampleRate, int samplesPerBlock);
     void loadDefaultSoundSet(double sampleRate);
-    void loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate);
+    bool loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate);
     void loadOneShotFolder(AudioSamplePlayer& player,const juce::File& folder, double sampleRate);
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;

@@ -301,7 +301,17 @@ bool WeatherAmbienceGeneratorAudioProcessor::loadFileIntoPlayer(AudioSamplePlaye
 	return sampleLoader.loadFileIntoPlayer(file, player, sampleRate);
 }
 
-void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate)
+bool WeatherAmbienceGeneratorAudioProcessor::loadFolderIntoSlot(AmbienceSlot& slot, const juce::File& folder)
+{
+	const double sampleRate = getSampleRate();
+
+	if (sampleRate <= 0.0)
+		return false;
+
+	return loadLoopFolder(slot, folder, sampleRate);
+}
+
+bool WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate)
 {
 	auto files = getSortedAudioFiles(folder);
 	const int numToLoad = juce::jmin(files.size(), AmbienceSlot::maxLayers);
@@ -309,13 +319,17 @@ void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, 
 	if (numToLoad == 0)
 	{
 		DBG("No audio files in " + folder.getFullPathName());
-		return;
+		return false;
 	}
 
 	slot.setNumLayers(numToLoad);
 
 	for (int i = 0; i < numToLoad; ++i)
 		sampleLoader.loadFileIntoPlayer(files[i], slot.getLayer(i), sampleRate);
+	for (int i = numToLoad; i < AmbienceSlot::maxLayers; ++i)
+		slot.getLayer(i).setSourceFile(juce::File{});
+
+	return true;
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(AudioSamplePlayer& player, const juce::File& folder, double sampleRate)

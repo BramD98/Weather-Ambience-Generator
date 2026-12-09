@@ -41,6 +41,12 @@ FileLoader::~FileLoader()
 {
 }
 
+void FileLoader::registerSlot(const juce::String& name, AmbienceSlot* slot)
+{
+	if (slot != nullptr)
+		slots[name] = slot;
+}
+
 void FileLoader::paint(juce::Graphics& g)
 {
 	auto bounds = getLocalBounds().toFloat();
@@ -234,6 +240,7 @@ void FileLoader::showLoadFilesMenu()
 {
 	juce::PopupMenu menu;
 	auto targets = std::make_shared<std::map<int, juce::String>>();
+	auto folderTargets = std::make_shared<std::map<int, juce::String>>();
 	int id = 1;
 
 	// --- LOOPS ---
@@ -252,6 +259,11 @@ void FileLoader::showLoadFilesMenu()
 			++id;
 		}
 
+		categoryMenu.addSeparator();
+		categoryMenu.addItem(id, "Load folder...");
+		(*folderTargets)[id] = category;
+		++id;
+
 		loopsMenu.addSubMenu(category, categoryMenu);
 	}
 
@@ -269,14 +281,21 @@ void FileLoader::showLoadFilesMenu()
 
 	// --- SHOW MENU ---
 	menu.showMenuAsync(juce::PopupMenu::Options(),
-		[this, targets](int result)
+		[this, targets, folderTargets](int result)
 		{
-			if (result == 0) return;
+			if (result == 0)
+				return;
 
-			auto it = targets->find(result);
-			if (it == targets->end()) return;
+			auto fileIt = targets->find(result);
+			if (fileIt != targets->end())
+			{
+				openFileChooserForPlayer(fileIt->second);
+				return;
+			}
 
-			openFileChooserForPlayer(it->second);
+			auto folderIt = folderTargets->find(result);
+			if (folderIt != folderTargets->end())
+				openFolderChooserForSlot(folderIt->second);
 		});
 }
 void FileLoader::openFileChooserForPlayer(const juce::String& playerName)
@@ -299,4 +318,45 @@ void FileLoader::openFileChooserForPlayer(const juce::String& playerName)
 
 			loadFileForPlayer(playerName, file);
 		});
+}
+
+void FileLoader::openFolderChooserForSlot(const juce::String& slotName)
+{
+	auto fileChooser = std::make_shared<juce::FileChooser>("Select a folder for " + slotName);
+
+	auto chooserFlags = juce::FileBrowserComponent::openMode
+		| juce::FileBrowserComponent::canSelectDirectories;
+
+	fileChooser->launchAsync(chooserFlags,
+		[this, slotName, fileChooser](const juce::FileChooser& fc)
+		{
+			auto folder = fc.getResult();
+			if (folder == juce::File{})
+				return;
+
+			loadFolderForSlot(slotName, folder);
+		});
+}
+
+bool FileLoader::loadFolderForSlot(const juce::String& slotName, const juce::File& folder)
+{
+	auto it = slots.find(slotName);
+
+	if (it == slots.end())
+	{
+		DBG("Slot not found: " + slotName);
+		return false;
+	}
+
+	if (onLoadFolder == nullptr)
+	{
+		DBG("FileLoader: onLoadFolder is not connected");
+		return false;
+	}
+
+	if (!onLoadFolder(*it->second, folder))
+		return false;
+
+	updateSampleList();
+	return true;
 }
