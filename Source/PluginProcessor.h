@@ -108,6 +108,7 @@ private:
     float calculateSmartGainCompensation();
     double loadedSampleRate = 0.0;
     SampleLoader sampleLoader;
+    void reloadAllPlayers(double sampleRate);
   
   
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WeatherAmbienceGeneratorAudioProcessor)

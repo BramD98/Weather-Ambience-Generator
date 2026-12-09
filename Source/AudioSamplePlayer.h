@@ -44,6 +44,8 @@ public:
 
     void clear();
     bool isSilent() const;
+    void setSourceFile(const juce::File& file) { sourceFile = file; }
+    const juce::File& getSourceFile() const { return sourceFile; }
 
 private:
     void scheduleNextRandomTrigger();
@@ -79,6 +81,7 @@ private:
     double samplesSinceLastTrigger = 0.0;
     double samplesToNextTrigger = 0.0;
     juce::Random random;
+    juce::File sourceFile;
    
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AudioSamplePlayer)

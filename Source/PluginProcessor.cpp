@@ -130,11 +130,12 @@ void WeatherAmbienceGeneratorAudioProcessor::prepareToPlay(double sampleRate, in
 	params.prepareToPlay(sampleRate);
 	params.reset();
 	PrepareSamplePlayers(sampleRate, samplesPerBlock);
-	if (sampleRate != loadedSampleRate)
-	{
+	if (loadedSampleRate == 0.0)
 		loadDefaultSoundSet(sampleRate);
-		loadedSampleRate = sampleRate;
-	}
+	else if (sampleRate != loadedSampleRate)
+		reloadAllPlayers(sampleRate);
+
+	loadedSampleRate = sampleRate;
 
 	juce::dsp::ProcessSpec spec;
 	spec.sampleRate = sampleRate;
@@ -444,6 +445,29 @@ float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 	}
 
 	return 1.0f; // No compensation needed
+}
+
+void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
+{
+	for (auto* slot : { &windSlot, &rainSlot, &fireSlot, &citySlot, &waterSlot })
+	{
+		for (int i = 0; i < AmbienceSlot::maxLayers; ++i)
+		{
+			auto& layer = slot->getLayer(i);
+			const auto file = layer.getSourceFile();
+
+			if (file != juce::File{})
+				sampleLoader.loadFileIntoPlayer(file, layer, sampleRate);
+		}
+	}
+
+	for (auto* player : { &thunderPlayer, &earthquakePlayer, &beastPlayer })
+	{
+		const auto file = player->getSourceFile();
+
+		if (file != juce::File{})
+			sampleLoader.loadFileIntoPlayer(file, *player, sampleRate);
+	}
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::loadDefaultSoundSet(double sampleRate)
