@@ -21,6 +21,7 @@
 #include "TriggerComponent.h"
 #include "WeatherAPIComponent.h"
 #include "ToggleButtonALNF.h"
+#include "FileLoader.h"
 
 
 #ifdef _MSC_VER
@@ -68,6 +69,8 @@ private:
 	TriggerComponent earthquakeComponent;
 	TriggerComponent beastComponent;
 	WeatherAPIComponent weatherFetcherComponent;
+	FileLoader fileLoader;
+	void registerFileLoaderPlayers();
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WeatherAmbienceGeneratorAudioProcessorEditor)
 };

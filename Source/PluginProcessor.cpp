@@ -58,11 +58,6 @@ WeatherAmbienceGeneratorAudioProcessor::WeatherAmbienceGeneratorAudioProcessor()
 #endif
 {
 	weatherManager = std::make_unique<WeatherManager>(loadApiKey());
-	FileLoaderRegisterPlayers();
-	fileLoader.onLoadFile = [this](AudioSamplePlayer& player, const juce::File& file)
-		{
-			return loadFileIntoPlayer(player, file);
-		};
 	lowPassFilter.setType(juce::dsp::StateVariableTPTFilterType::lowpass);
 }
 
@@ -305,33 +300,6 @@ bool WeatherAmbienceGeneratorAudioProcessor::loadFileIntoPlayer(AudioSamplePlaye
 	return sampleLoader.loadFileIntoPlayer(file, player, sampleRate);
 }
 
-void WeatherAmbienceGeneratorAudioProcessor::FileLoaderRegisterPlayers()
-{
-	fileLoader.registerPlayer("Calm Wind", &windSlot.getLayer(0));
-	fileLoader.registerPlayer("Mid Wind", &windSlot.getLayer(1));
-	fileLoader.registerPlayer("Heavy Wind", &windSlot.getLayer(2));
-
-	fileLoader.registerPlayer("Calm Rain", &rainSlot.getLayer(0));
-	fileLoader.registerPlayer("Mid Rain", &rainSlot.getLayer(1));
-	fileLoader.registerPlayer("Heavy Rain", &rainSlot.getLayer(2));
-
-	fileLoader.registerPlayer("Calm Fire", &fireSlot.getLayer(0));
-	fileLoader.registerPlayer("Mid Fire", &fireSlot.getLayer(1));
-	fileLoader.registerPlayer("Heavy Fire", &fireSlot.getLayer(2));
-
-	fileLoader.registerPlayer("Calm City", &citySlot.getLayer(0));
-	fileLoader.registerPlayer("Mid City", &citySlot.getLayer(1));
-	fileLoader.registerPlayer("Heavy City", &citySlot.getLayer(2));
-
-	fileLoader.registerPlayer("Calm Water", &waterSlot.getLayer(0));
-	fileLoader.registerPlayer("Mid Water", &waterSlot.getLayer(1));
-	fileLoader.registerPlayer("Heavy Water", &waterSlot.getLayer(2));
-
-	fileLoader.registerPlayer("Thunder", &thunderPlayer);
-	fileLoader.registerPlayer("Earthquake", &earthquakePlayer);
-	fileLoader.registerPlayer("Beast", &beastPlayer);
-
-}
 void WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate)
 {
 	auto files = getSortedAudioFiles(folder);

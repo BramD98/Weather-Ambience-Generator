@@ -273,7 +273,7 @@ void FileLoader::openFileChooserForPlayer(const juce::String& playerName)
 	auto fileChooser = std::make_shared<juce::FileChooser>(
 		"Select audio file for " + playerName,
 		juce::File{},
-		"* .wav; *.aif; *.aiff; *.flac"
+		"*.wav; *.aif; *.aiff; *.flac"
 	);
 
 	auto chooserFlags = juce::FileBrowserComponent::openMode

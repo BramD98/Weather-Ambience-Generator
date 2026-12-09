@@ -66,8 +66,13 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 	
 
 	
-	audioProcessor.fileLoader.setLookAndFeel(&mainLNF);
-	addAndMakeVisible(audioProcessor.fileLoader);
+	fileLoader.setLookAndFeel(&mainLNF);
+	addAndMakeVisible(fileLoader);
+	registerFileLoaderPlayers();
+	fileLoader.onLoadFile = [this](AudioSamplePlayer& player, const juce::File& file)
+		{
+			return audioProcessor.loadFileIntoPlayer(player, file);
+		};
 
 
 	addAndMakeVisible(thunderComponent);
@@ -99,7 +104,7 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 WeatherAmbienceGeneratorAudioProcessorEditor::~WeatherAmbienceGeneratorAudioProcessorEditor()
 {
 	setLookAndFeel(nullptr);
-	audioProcessor.fileLoader.setLookAndFeel(nullptr);
+	fileLoader.setLookAndFeel(nullptr);
 	weatherFetcherComponent.setLookAndFeel(nullptr);
 }
 
@@ -206,7 +211,7 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 	auto weatherArea = bottomArea; // remaining space (right)
 
 	// Apply padding inside each area
-	audioProcessor.fileLoader.setBounds(fileLoaderArea.reduced(10));
+	fileLoader.setBounds(fileLoaderArea.reduced(10));
 	weatherFetcherComponent.setBounds(weatherArea.reduced(10));
 
 	// Center the inside toggle inside its slot
@@ -218,6 +223,33 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 		)
 		.reduced(0)
 	);
+}
+
+void WeatherAmbienceGeneratorAudioProcessorEditor::registerFileLoaderPlayers()
+{
+	fileLoader.registerPlayer("Calm Wind", &audioProcessor.windSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Wind", &audioProcessor.windSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Wind", &audioProcessor.windSlot.getLayer(2));
+
+	fileLoader.registerPlayer("Calm Rain", &audioProcessor.rainSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Rain", &audioProcessor.rainSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Rain", &audioProcessor.rainSlot.getLayer(2));
+
+	fileLoader.registerPlayer("Calm Fire", &audioProcessor.fireSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Fire", &audioProcessor.fireSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Fire", &audioProcessor.fireSlot.getLayer(2));
+
+	fileLoader.registerPlayer("Calm City", &audioProcessor.citySlot.getLayer(0));
+	fileLoader.registerPlayer("Mid City", &audioProcessor.citySlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy City", &audioProcessor.citySlot.getLayer(2));
+
+	fileLoader.registerPlayer("Calm Water", &audioProcessor.waterSlot.getLayer(0));
+	fileLoader.registerPlayer("Mid Water", &audioProcessor.waterSlot.getLayer(1));
+	fileLoader.registerPlayer("Heavy Water", &audioProcessor.waterSlot.getLayer(2));
+
+	fileLoader.registerPlayer("Thunder", &audioProcessor.thunderPlayer);
+	fileLoader.registerPlayer("Earthquake", &audioProcessor.earthquakePlayer);
+	fileLoader.registerPlayer("Beast", &audioProcessor.beastPlayer);
 }
 
 

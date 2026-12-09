@@ -15,7 +15,6 @@
 #include "WeatherFetcher.h"
 #include "WeatherManager.h"
 #include "AudioSamplePlayer.h"
-#include "FileLoader.h"
 #include "WeatherAudioMapper.h"
 #include "AmbienceSlot.h"
 #include "SampleLoader.h"
@@ -88,7 +87,7 @@ public:
     AudioSamplePlayer beastPlayer;
    
     
-    FileLoader fileLoader;
+   
     juce::dsp::StateVariableTPTFilter<float> lowPassFilter;
     juce::dsp::Limiter<float> limiter;
 
@@ -100,7 +99,6 @@ private:
     //==============================================================================
     std::unique_ptr <WeatherManager> weatherManager;
     WeatherAudioMapper weatherMapper;
-    void FileLoaderRegisterPlayers();
     void PrepareSamplePlayers(double sampleRate, int samplesPerBlock);
     void loadDefaultSoundSet(double sampleRate);
     void loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate);
