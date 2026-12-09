@@ -54,43 +54,68 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
         return;
     }
 
+    // How many samples (columns) the loaded file has
     const int bufferLength = buffer.getNumSamples();
-    const int numChannels = juce::jmin(buffer.getNumChannels(), outputBuffer.getNumChannels());
 
-    if (bufferLength == 0 || numChannels == 0)
+    // How many channels (rows) the loaded file has: 1 = mono, 2 = stereo
+    const int numSourceChannels = buffer.getNumChannels();
+
+    // How many channels (rows) the output to the speakers has: 2 for stereo
+    const int numOutputChannels = outputBuffer.getNumChannels();
+
+    // Nothing to play if the file is empty or has no channels at all
+    if (bufferLength == 0 || numSourceChannels == 0)
     {
         return;
     }
 
-    if (loopMode && needsRandomStart.exchange(false)) // Exchange puts the flag to the new value but returns the old one. So here puts back to false but returns true. No gaps between the swaps
+    // Loops only: on the first start, jump to a random spot in the file
+    if (loopMode && needsRandomStart.exchange(false))
     {
         position = random.nextInt(bufferLength);
     }
 
+    // Go through every sample (column) the audio block asks for, for example 512
     for (int i = 0; i < numSamples; ++i)
     {
+        // Did we reach the end of the file?
         if (position >= bufferLength)
         {
             if (loopMode)
             {
-                position = 0;  
+                // Loop: start again at the beginning
+                position = 0;
             }
             else
             {
-                
+                // One-shot: stop playing, rewind for next time, and leave
                 isPlaying = false;
                 position = 0;
                 return;
             }
         }
 
+        // The smoothed volume for this one sample (moves a tiny bit each sample)
         const float g = gainSmoother.getNextValue();
-        for (int channel = 0; channel < numChannels; ++channel)
+
+        // For each speaker channel: 0 = left, 1 = right
+        for (int channel = 0; channel < numOutputChannels; ++channel)
         {
-            float sample = buffer.getSample(channel, position) * g;
+            // First choice: read the same channel from the file (left from left, right from right)
+            int sourceChannel = channel;
+
+            // Does the file NOT have this channel? (a mono file has no channel 1)
+            if (sourceChannel >= numSourceChannels)
+                sourceChannel = numSourceChannels - 1;   // then use the file's last channel (mono: channel 0)
+
+            // Read the sample from the file and apply the volume
+            float sample = buffer.getSample(sourceChannel, position) * g;
+
+            // Add it to the speaker channel (add, because other slots play into the same output)
             outputBuffer.addSample(channel, startSample + i, sample);
         }
 
+        // Move on to the next sample in the file
         ++position;
     }
 }
