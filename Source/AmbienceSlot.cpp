@@ -20,7 +20,7 @@ void AmbienceSlot::prepare(double sampleRate, int samplesPerBlock)
 
 void AmbienceSlot::setNumLayers(int newNumLayers)
 {
-    numLayers = juce::jlimit(1, maxLayers, newNumLayers);
+    numLayers.store(juce::jlimit(1, maxLayers, newNumLayers));
 }
 
 void AmbienceSlot::setIntensity(float newIntensity)
@@ -35,7 +35,8 @@ void AmbienceSlot::setVolume(float newVolumeLinear)
 
 void AmbienceSlot::process(juce::AudioBuffer<float>& buffer)
 {
-    updateLayersGains();
+    const int layerCount = numLayers.load();
+    updateLayersGains(layerCount);
     const int numSamples = buffer.getNumSamples();
 
     for (int i{ 0 }; i < numLayers; ++i)
@@ -46,7 +47,7 @@ void AmbienceSlot::process(juce::AudioBuffer<float>& buffer)
 
 int AmbienceSlot::getNumLayers() const
 {
-    return numLayers;
+    return numLayers.load();
 }
 
 AudioSamplePlayer& AmbienceSlot::getLayer(int index)
@@ -55,7 +56,7 @@ AudioSamplePlayer& AmbienceSlot::getLayer(int index)
     return layers[index];
 }
 
-void AmbienceSlot::updateLayersGains()
+void AmbienceSlot::updateLayersGains(int layerCount)
 {
     if (numLayers == 1)
     {

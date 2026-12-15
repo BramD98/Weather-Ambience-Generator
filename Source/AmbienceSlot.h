@@ -29,10 +29,10 @@ public:
 
 private:
 	std::array<AudioSamplePlayer, maxLayers> layers;
-	int numLayers{ 1 };
+	std::atomic<int> numLayers{ 1 };
 	float intensity{ 0.0f };
 	float volume{ 1.0f };
 
-	void updateLayersGains();
+	void updateLayersGains(int layerCount);
 	void applyLayerGain(AudioSamplePlayer& layer, float targetGain);
 };
