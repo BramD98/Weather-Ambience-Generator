@@ -43,7 +43,6 @@ public:
 
     bool getIsPlaying() const;
 
-    void clear();
     bool isSilent() const;
     void setSourceFile(const juce::File& file) { sourceFile = file; }
     const juce::File& getSourceFile() const { return sourceFile; }
@@ -54,7 +53,8 @@ private:
    
     juce::AudioFormatManager formatManager;
     LoadedSample::Ptr currentSoundSample;
-    juce::CriticalSection bufferLock;  
+    LoadedSample::Ptr pendingSoundSample;  // drop-off spot: loader writes, audio thread picks up
+    juce::SpinLock pendingLock;            // protects pendingSoundSample only  
 
 
     double sourceSampleRate = 0.0;

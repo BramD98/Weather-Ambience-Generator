@@ -83,5 +83,5 @@ void SampleLoader::freeUnusedSamples()
         if (allSamples.getObjectPointerUnchecked(i)->getReferenceCount() == 1)
             allSamples.remove(i);
     }
-    DBG("Samples in memory: " + juce::String(allSamples.size()));
+   // DBG("Samples in memory: " + juce::String(allSamples.size()));
 }

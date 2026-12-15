@@ -25,7 +25,16 @@ void AudioSamplePlayer::prepareSamplePlayer(double sampleRate, int samplesPerBlo
 
 void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples)
 {
-    
+    {
+        const juce::SpinLock::ScopedTryLockType tryLock(pendingLock);
+
+        if (tryLock.isLocked() && pendingSoundSample != nullptr)
+        {
+            currentSoundSample = pendingSoundSample;
+            pendingSoundSample = nullptr;
+            needsRandomStart.store(true);
+        }
+    }
     if (shouldTrigger.load())
     {
         shouldTrigger.store(false);  
@@ -47,8 +56,6 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
     }
 
    
-    const juce::ScopedLock lock(bufferLock); // Lock for entire buffer reading operation
-
     LoadedSample* sample = currentSoundSample.get();
 
     if (sample == nullptr || !isLoaded || !isPlaying)
@@ -128,15 +135,13 @@ bool AudioSamplePlayer::loadBuffer(LoadedSample::Ptr newSample, double newSource
         return false;
 
     {
-        const juce::ScopedLock lock(bufferLock);
-        currentSoundSample = newSample;
-        sourceSampleRate = newSourceSampleRate;
+        const juce::SpinLock::ScopedLockType lock(pendingLock);
+        pendingSoundSample = newSample;
     }
-
+    sourceSampleRate = newSourceSampleRate;
     isLoaded.store(true);
-    needsRandomStart.store(true);
-    DBG("Buffer loaded: " + juce::String(currentSoundSample->buffer.getNumChannels()) + " channels, " +
-        juce::String(currentSoundSample->buffer.getNumSamples()) + " samples");
+    DBG("Buffer loaded: " + juce::String(newSample->buffer.getNumChannels()) + " channels, " +
+        juce::String(newSample->buffer.getNumSamples()) + " samples");
 
     return true;
 }
@@ -244,21 +249,6 @@ void AudioSamplePlayer::rewind()
 bool AudioSamplePlayer::getIsPlaying() const
 {
     return isPlaying;  
-}
-
-void AudioSamplePlayer::clear()
-{
-    if (currentSoundSample)
-    {
-        currentSoundSample = nullptr;
-    }
-    position = 0;
-    isLoaded = false;
-    isPlaying = false;
-    sourceSampleRate = 0.0;
-    randomTriggerEnabled.store(false);
-    samplesSinceLastTrigger = 0.0;
-    samplesToNextTrigger = 0.0;
 }
 
 bool AudioSamplePlayer::isSilent() const
