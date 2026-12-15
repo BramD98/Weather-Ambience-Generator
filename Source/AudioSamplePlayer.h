@@ -9,6 +9,7 @@
 */
 #pragma once
 #include "JuceHeader.h"
+#include "LoadedSample.h"
 
 class AudioSamplePlayer
 {
@@ -18,7 +19,7 @@ public:
     void prepareSamplePlayer(double sampleRate, int samplesPerBlock);
 
   
-    bool loadBuffer(const juce::AudioBuffer<float>& newBuffer, double newSourceSampleRate);
+    bool loadBuffer(LoadedSample::Ptr newSample, double newSourceSampleRate);
 
     void passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples);
 
@@ -52,7 +53,7 @@ private:
 
    
     juce::AudioFormatManager formatManager;
-    juce::AudioBuffer<float> buffer;
+    LoadedSample::Ptr currentSoundSample;
     juce::CriticalSection bufferLock;  
 
 

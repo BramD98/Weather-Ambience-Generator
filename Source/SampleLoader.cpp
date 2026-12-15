@@ -22,7 +22,9 @@ bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer&
     if (!readAndResample(file, targetSampleRate, buffer))
         return false;
 
-    if (!player.loadBuffer(buffer, targetSampleRate))
+    LoadedSample::Ptr sample = new LoadedSample(std::move(buffer));
+
+    if (!player.loadBuffer(sample, targetSampleRate))
         return false;
 
     player.setSourceFile(file);

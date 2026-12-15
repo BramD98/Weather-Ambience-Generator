@@ -49,11 +49,12 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
    
     const juce::ScopedLock lock(bufferLock); // Lock for entire buffer reading operation
 
-    if (!isLoaded || !isPlaying || buffer.getNumSamples() == 0)
-    {
-        return;
-    }
+    LoadedSample* sample = currentSoundSample.get();
 
+    if (sample == nullptr || !isLoaded || !isPlaying)
+        return;
+
+    const juce::AudioBuffer<float>& buffer = sample->buffer;
     // How many samples (columns) the loaded file has
     const int bufferLength = buffer.getNumSamples();
 
@@ -119,25 +120,21 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
         ++position;
     }
 }
-bool AudioSamplePlayer::loadBuffer(const juce::AudioBuffer<float>& newBuffer, double newSourceSampleRate)
+bool AudioSamplePlayer::loadBuffer(LoadedSample::Ptr newSample, double newSourceSampleRate)
 {
-    if (newBuffer.getNumSamples() == 0 || newBuffer.getNumChannels() == 0)
+    if (newSample->buffer.getNumSamples() == 0 || newSample->buffer.getNumChannels() == 0)
         return false;
-
-    juce::AudioBuffer<float> bufferCopy;
-    bufferCopy.makeCopyOf(newBuffer);
 
     {
         const juce::ScopedLock lock(bufferLock);
-        buffer = std::move(bufferCopy);
+        currentSoundSample = newSample;
         sourceSampleRate = newSourceSampleRate;
-        
     }
 
     isLoaded.store(true);
     needsRandomStart.store(true);
-    DBG("Buffer loaded: " + juce::String(buffer.getNumChannels()) + " channels, " +
-        juce::String(buffer.getNumSamples()) + " samples");
+    DBG("Buffer loaded: " + juce::String(currentSoundSample->buffer.getNumChannels()) + " channels, " +
+        juce::String(currentSoundSample->buffer.getNumSamples()) + " samples");
 
     return true;
 }
@@ -249,7 +246,7 @@ bool AudioSamplePlayer::getIsPlaying() const
 
 void AudioSamplePlayer::clear()
 {
-    buffer.clear();
+    currentSoundSample->buffer.clear();
     position = 0;
     isLoaded = false;
     isPlaying = false;
