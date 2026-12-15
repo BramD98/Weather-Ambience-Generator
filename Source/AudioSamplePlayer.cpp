@@ -250,7 +250,6 @@ void AudioSamplePlayer::clear()
 {
     if (currentSoundSample)
     {
-        currentSoundSample->buffer.clear();
         currentSoundSample = nullptr;
     }
     position = 0;

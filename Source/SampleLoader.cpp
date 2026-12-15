@@ -17,12 +17,14 @@ SampleLoader::SampleLoader()
 
 bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate)
 {
+    freeUnusedSamples();
     juce::AudioBuffer<float> buffer;
 
     if (!readAndResample(file, targetSampleRate, buffer))
         return false;
 
     LoadedSample::Ptr sample = new LoadedSample(std::move(buffer));
+    allSamples.add(sample);
 
     if (!player.loadBuffer(sample, targetSampleRate))
         return false;
@@ -72,4 +74,14 @@ bool SampleLoader::readAndResample(const juce::File& file, double targetSampleRa
     }
 
     return true;
+}
+
+void SampleLoader::freeUnusedSamples()
+{
+    for (int i = allSamples.size() - 1; i >= 0; --i)
+    {
+        if (allSamples.getObjectPointerUnchecked(i)->getReferenceCount() == 1)
+            allSamples.remove(i);
+    }
+    DBG("Samples in memory: " + juce::String(allSamples.size()));
 }

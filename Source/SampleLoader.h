@@ -21,6 +21,9 @@ public:
 
 private:
     bool readAndResample(const juce::File& file, double targetSampleRate, juce::AudioBuffer<float>& outBuffer);
+    void freeUnusedSamples();
+
+    juce::ReferenceCountedArray<LoadedSample> allSamples;
 
     juce::AudioFormatManager formatManager;
 
