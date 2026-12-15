@@ -10,9 +10,14 @@
 
 #include "SampleLoader.h"
 
-SampleLoader::SampleLoader()
+SampleLoader::SampleLoader() : juce::Thread("Sample Loader")
 {
     formatManager.registerBasicFormats();
+    startThread();
+}
+SampleLoader::~SampleLoader()
+{
+    stopThread(2000);
 }
 
 bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate)
@@ -31,6 +36,14 @@ bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer&
 
     player.setSourceFile(file);
     return true;
+}
+
+void SampleLoader::run()
+{
+    while (!threadShouldExit())
+    {
+        wait(500);
+    }
 }
 
 bool SampleLoader::readAndResample(const juce::File& file, double targetSampleRate, juce::AudioBuffer<float>& outBuffer)
