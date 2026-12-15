@@ -11,6 +11,7 @@
 #pragma once
 #include <JuceHeader.h>
 #include "AudioSamplePlayer.h"
+#include <deque>
 
 class SampleLoader : private juce::Thread
 {
@@ -28,6 +29,17 @@ private:
     juce::ReferenceCountedArray<LoadedSample> allSamples;
 
     juce::AudioFormatManager formatManager;
+    struct LoadJob
+    {
+        juce::File file;
+        AudioSamplePlayer* player = nullptr;
+        double sampleRate = 0.0;
+    };
+
+    void loadNow(const LoadJob& job);
+
+    std::deque<LoadJob> jobs;      // the to-do list
+    juce::CriticalSection jobLock; // protects jobs: UI thread adds, loader thread takes
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SampleLoader)
 };

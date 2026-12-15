@@ -108,7 +108,7 @@ private:
     float lowpassCutoffFreq = 1750.0f;
     float calculateSmartGainCompensation();
     double loadedSampleRate = 0.0;
-    SampleLoader sampleLoader;
+    SampleLoader sampleLoader; // must stay below the players: destroyed (and its thread stopped) first
     void reloadAllPlayers(double sampleRate);
   
   

@@ -22,19 +22,14 @@ SampleLoader::~SampleLoader()
 
 bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate)
 {
-    freeUnusedSamples();
-    juce::AudioBuffer<float> buffer;
-
-    if (!readAndResample(file, targetSampleRate, buffer))
-        return false;
-
-    LoadedSample::Ptr sample = new LoadedSample(std::move(buffer));
-    allSamples.add(sample);
-
-    if (!player.loadBuffer(sample, targetSampleRate))
-        return false;
-
     player.setSourceFile(file);
+
+    {
+        const juce::ScopedLock lock(jobLock);
+        jobs.push_back({ file, &player, targetSampleRate });
+    }
+
+    notify();
     return true;
 }
 
@@ -42,7 +37,26 @@ void SampleLoader::run()
 {
     while (!threadShouldExit())
     {
-        wait(500);
+        LoadJob job;
+        bool hasJob = false;
+
+        {
+            const juce::ScopedLock lock(jobLock);
+
+            if (!jobs.empty())
+            {
+                job = jobs.front();
+                jobs.pop_front();
+                hasJob = true;
+            }
+        }
+
+        if (hasJob)
+            loadNow(job);
+        else
+            wait(500);
+
+        freeUnusedSamples();
     }
 }
 
@@ -96,5 +110,17 @@ void SampleLoader::freeUnusedSamples()
         if (allSamples.getObjectPointerUnchecked(i)->getReferenceCount() == 1)
             allSamples.remove(i);
     }
-   // DBG("Samples in memory: " + juce::String(allSamples.size()));
+   DBG("Samples in memory: " + juce::String(allSamples.size()));
+}
+
+void SampleLoader::loadNow(const LoadJob& job)
+{
+    juce::AudioBuffer<float> buffer;
+
+    if (!readAndResample(job.file, job.sampleRate, buffer))
+        return;
+
+    LoadedSample::Ptr sample = new LoadedSample(std::move(buffer));
+    allSamples.add(sample);
+    job.player->loadBuffer(sample, job.sampleRate);
 }
