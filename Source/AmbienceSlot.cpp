@@ -39,7 +39,7 @@ void AmbienceSlot::process(juce::AudioBuffer<float>& buffer)
     updateLayersGains(layerCount);
     const int numSamples = buffer.getNumSamples();
 
-    for (int i{ 0 }; i < numLayers; ++i)
+    for (int i{ 0 }; i < layerCount; ++i)
     {
         layers[i].passSampleToBuffer(buffer, 0, numSamples);
     }
@@ -58,18 +58,18 @@ AudioSamplePlayer& AmbienceSlot::getLayer(int index)
 
 void AmbienceSlot::updateLayersGains(int layerCount)
 {
-    if (numLayers == 1)
+    if (layerCount == 1)
     {
         applyLayerGain(layers[0], volume);
         return;
     }
 
-    const float position = intensity * static_cast<float>(numLayers - 1);
-    const int   lower = juce::jmin(static_cast<int>(position), numLayers - 2);
+    const float position = intensity * static_cast<float>(layerCount - 1);
+    const int   lower = juce::jmin(static_cast<int>(position), layerCount - 2);
     const float frac = position - static_cast<float>(lower);
     const float angle = frac * juce::MathConstants<float>::halfPi;
 
-    for (int i = 0; i < numLayers; ++i)
+    for (int i = 0; i < layerCount; ++i)
     {
         float layerGain = 0.0f;
         if (i == lower)          layerGain = std::cos(angle);
