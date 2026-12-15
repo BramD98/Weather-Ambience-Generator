@@ -122,7 +122,9 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
 }
 bool AudioSamplePlayer::loadBuffer(LoadedSample::Ptr newSample, double newSourceSampleRate)
 {
-    if (newSample->buffer.getNumSamples() == 0 || newSample->buffer.getNumChannels() == 0)
+    if (newSample == nullptr
+        || newSample->buffer.getNumSamples() == 0
+        || newSample->buffer.getNumChannels() == 0)
         return false;
 
     {
@@ -246,7 +248,11 @@ bool AudioSamplePlayer::getIsPlaying() const
 
 void AudioSamplePlayer::clear()
 {
-    currentSoundSample->buffer.clear();
+    if (currentSoundSample)
+    {
+        currentSoundSample->buffer.clear();
+        currentSoundSample = nullptr;
+    }
     position = 0;
     isLoaded = false;
     isPlaying = false;
