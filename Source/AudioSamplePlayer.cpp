@@ -25,19 +25,14 @@ void AudioSamplePlayer::prepareSamplePlayer(double sampleRate, int samplesPerBlo
 
 void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples)
 {
+    // A new sound waiting in the mailbox? Then it becomes the current one.
+    if (mailbox.tryCollect(currentSoundSample))
     {
-        const juce::SpinLock::ScopedTryLockType tryLock(pendingLock);
-
-        if (tryLock.isLocked() && pendingSoundSample != nullptr)
+        needsRandomStart.store(true);
+        if (!loopMode)
         {
-            currentSoundSample = pendingSoundSample;
-            pendingSoundSample = nullptr;
-            needsRandomStart.store(true);
-            if (!loopMode)
-            {
-                isPlaying = false;
-                position = 0;
-            }
+            isPlaying = false;
+            position = 0;
         }
     }
     if (shouldTrigger.load())
@@ -139,10 +134,7 @@ bool AudioSamplePlayer::loadBuffer(LoadedSample::Ptr newSample, double newSource
         || newSample->buffer.getNumChannels() == 0)
         return false;
 
-    {
-        const juce::SpinLock::ScopedLockType lock(pendingLock);
-        pendingSoundSample = newSample;
-    }
+    mailbox.post(newSample);
     sourceSampleRate = newSourceSampleRate;
     isLoaded.store(true);
    /* DBG("Buffer loaded: " + juce::String(newSample->buffer.getNumChannels()) + " channels, " +

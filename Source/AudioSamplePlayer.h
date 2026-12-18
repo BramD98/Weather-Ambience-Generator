@@ -10,6 +10,7 @@
 #pragma once
 #include "JuceHeader.h"
 #include "LoadedSample.h"
+#include "SampleMailbox.h"
 
 class AudioSamplePlayer
 {
@@ -44,19 +45,17 @@ public:
     bool getIsPlaying() const;
 
     bool isSilent() const;
-    void setSourceFile(const juce::File& file) { sourceFile = file; }
-    const juce::File& getSourceFile() const { return sourceFile; }
+    SampleMailbox& getMailbox() { return mailbox; }
+
+    // Temporary: forward to the mailbox, so FileLoader and the processor still compile. Removed in piece 4.
+    void setSourceFile(const juce::File& file) { mailbox.setSourceFile(file); }
+    const juce::File& getSourceFile() const { return mailbox.getSourceFile(); }
 
 private:
     void scheduleNextRandomTrigger();
-
+    LoadedSample::Ptr currentSoundSample;
    
     juce::AudioFormatManager formatManager;
-    LoadedSample::Ptr currentSoundSample;
-    LoadedSample::Ptr pendingSoundSample;  // drop-off spot: loader writes, audio thread picks up
-    juce::SpinLock pendingLock;            // protects pendingSoundSample only  
-
-
     double sourceSampleRate = 0.0;
     double currentSampleRate = 0.0;
 
@@ -83,6 +82,8 @@ private:
     double samplesToNextTrigger = 0.0;
     juce::Random random;
     juce::File sourceFile;
+
+    SampleMailbox mailbox; // Drops off audio, loader posts when ready, player collects
    
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AudioSamplePlayer)
