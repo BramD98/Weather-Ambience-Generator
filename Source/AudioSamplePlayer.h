@@ -81,8 +81,6 @@ private:
     double samplesSinceLastTrigger = 0.0;
     double samplesToNextTrigger = 0.0;
     juce::Random random;
-    juce::File sourceFile;
-
     SampleMailbox mailbox; // Drops off audio, loader posts when ready, player collects
    
 

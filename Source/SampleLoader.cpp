@@ -20,14 +20,14 @@ SampleLoader::~SampleLoader()
     stopThread(2000);
 }
 
-bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate)
+bool SampleLoader::loadFile(const juce::File& file, SampleMailbox& mailbox, double targetSampleRate)
 {
-    player.setSourceFile(file);
+    mailbox.setSourceFile(file);
     ++pendingJobs;
 
     {
         const juce::ScopedLock lock(jobLock);
-        jobs.push_back({ file, &player, targetSampleRate });
+        jobs.push_back({ file, &mailbox, targetSampleRate });
     }
 
     notify();
@@ -139,5 +139,5 @@ void SampleLoader::loadNow(const LoadJob& job)
 
     LoadedSample::Ptr sample = new LoadedSample(std::move(buffer));
     allSamples.add(sample);
-    job.player->loadBuffer(sample, job.sampleRate);
+    job.mailbox->post(sample);
 }

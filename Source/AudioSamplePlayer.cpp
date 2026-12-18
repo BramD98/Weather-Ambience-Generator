@@ -25,6 +25,7 @@ void AudioSamplePlayer::prepareSamplePlayer(double sampleRate, int samplesPerBlo
 
 void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples)
 {
+
     // A new sound waiting in the mailbox? Then it becomes the current one.
     if (mailbox.tryCollect(currentSoundSample))
     {
@@ -42,7 +43,7 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
         isPlaying = true; 
     }
 
-    if (randomTriggerEnabled.load() && isLoaded)
+    if (randomTriggerEnabled.load() && currentSoundSample != nullptr)
     {
         samplesSinceLastTrigger += numSamples;
 
@@ -58,7 +59,7 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
    
     LoadedSample* sample = currentSoundSample.get();
 
-    if (sample == nullptr || !isLoaded || !isPlaying)
+    if (sample == nullptr || !isPlaying)
         return;
 
     const juce::AudioBuffer<float>& buffer = sample->buffer;
@@ -156,12 +157,8 @@ bool AudioSamplePlayer::isLooping() const
 
 
 void AudioSamplePlayer::trigger()
-{
-    
-    if (isLoaded)
-    {
+{    
         shouldTrigger.store(true);  
-    }
 }
 
 void AudioSamplePlayer::start()

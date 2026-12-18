@@ -10,7 +10,7 @@
 
 #pragma once
 #include <JuceHeader.h>
-#include "AudioSamplePlayer.h"
+#include "SampleMailbox.h"
 #include <deque>
 #include <atomic>
 
@@ -20,7 +20,7 @@ public:
     SampleLoader();
     ~SampleLoader() override;
 
-    bool loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate);
+    bool loadFile(const juce::File& file, SampleMailbox& mailbox, double targetSampleRate);
     int getNumPendingJobs()const { return pendingJobs.load(); }
 
 private:
@@ -34,7 +34,7 @@ private:
     struct LoadJob
     {
         juce::File file;
-        AudioSamplePlayer* player = nullptr;
+        SampleMailbox* mailbox = nullptr;
         double sampleRate = 0.0;
     };
 
