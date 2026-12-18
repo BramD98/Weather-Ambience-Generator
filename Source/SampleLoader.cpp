@@ -23,6 +23,7 @@ SampleLoader::~SampleLoader()
 bool SampleLoader::loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate)
 {
     player.setSourceFile(file);
+    ++pendingJobs;
 
     {
         const juce::ScopedLock lock(jobLock);
@@ -52,9 +53,14 @@ void SampleLoader::run()
         }
 
         if (hasJob)
+        {
             loadNow(job);
+            --pendingJobs;
+        }
         else
+        {
             wait(500);
+        }
 
         freeUnusedSamples();
     }

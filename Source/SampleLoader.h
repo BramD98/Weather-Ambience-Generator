@@ -12,6 +12,7 @@
 #include <JuceHeader.h>
 #include "AudioSamplePlayer.h"
 #include <deque>
+#include <atomic>
 
 class SampleLoader : private juce::Thread
 {
@@ -20,6 +21,7 @@ public:
     ~SampleLoader() override;
 
     bool loadFileIntoPlayer(const juce::File& file, AudioSamplePlayer& player, double targetSampleRate);
+    int getNumPendingJobs()const { return pendingJobs.load(); }
 
 private:
     void run() override;
@@ -37,6 +39,7 @@ private:
     };
 
     void loadNow(const LoadJob& job);
+    std::atomic<int> pendingJobs{ 0 };
 
     std::deque<LoadJob> jobs;      // the to-do list
     juce::CriticalSection jobLock; // protects jobs: UI thread adds, loader thread takes

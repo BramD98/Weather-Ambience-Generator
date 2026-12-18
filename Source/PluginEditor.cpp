@@ -101,11 +101,18 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 	
 	insideToggle.attachToParameter(audioProcessor.apvts, lowpassToggleParamID.getParamID());
 	addAndMakeVisible(insideToggle);
+
+	loadingLabel.setText("Loading...", juce::dontSendNotification);
+	loadingLabel.setJustificationType(juce::Justification::centredRight);
+	loadingLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+	addChildComponent(loadingLabel);
+	startTimerHz(10);
 	
 }
 
 WeatherAmbienceGeneratorAudioProcessorEditor::~WeatherAmbienceGeneratorAudioProcessorEditor()
 {
+	stopTimer();
 	setLookAndFeel(nullptr);
 	fileLoader.setLookAndFeel(nullptr);
 	weatherFetcherComponent.setLookAndFeel(nullptr);
@@ -139,6 +146,7 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 	const int titleHeight = totalHeight * 0.10f;
 	auto titleArea = area.removeFromTop(titleHeight);
 	titleLabel.setBounds(titleArea);
+	loadingLabel.setBounds(titleArea.withTrimmedLeft(titleArea.getWidth() - 200));
 
 	// ================= TOP LOOP COMPONENTS =================
 	const int loopHeight = totalHeight * 0.40f;
@@ -261,6 +269,10 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::registerFileLoaderPlayers()
 	fileLoader.registerSlot("Water", &audioProcessor.waterSlot);
 }
 
+void WeatherAmbienceGeneratorAudioProcessorEditor::timerCallback()
+{
+	loadingLabel.setVisible(audioProcessor.isLoadingSamples());
+}
 
 
 

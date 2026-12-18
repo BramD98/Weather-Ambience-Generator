@@ -140,8 +140,8 @@ bool AudioSamplePlayer::loadBuffer(LoadedSample::Ptr newSample, double newSource
     }
     sourceSampleRate = newSourceSampleRate;
     isLoaded.store(true);
-    DBG("Buffer loaded: " + juce::String(newSample->buffer.getNumChannels()) + " channels, " +
-        juce::String(newSample->buffer.getNumSamples()) + " samples");
+   /* DBG("Buffer loaded: " + juce::String(newSample->buffer.getNumChannels()) + " channels, " +
+        juce::String(newSample->buffer.getNumSamples()) + " samples");*/
 
     return true;
 }

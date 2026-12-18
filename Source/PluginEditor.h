@@ -32,6 +32,7 @@
 /**
 */
 class WeatherAmbienceGeneratorAudioProcessorEditor : public juce::AudioProcessorEditor
+													,private juce::Timer
 {
 public:
 	WeatherAmbienceGeneratorAudioProcessorEditor(WeatherAmbienceGeneratorAudioProcessor&);
@@ -71,6 +72,8 @@ private:
 	WeatherAPIComponent weatherFetcherComponent;
 	FileLoader fileLoader;
 	void registerFileLoaderPlayers();
+	void timerCallback() override;
+	juce::Label loadingLabel;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WeatherAmbienceGeneratorAudioProcessorEditor)
 };

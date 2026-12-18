@@ -93,6 +93,7 @@ public:
 
     bool loadFileIntoPlayer(AudioSamplePlayer& player, const juce::File& file);
     bool loadFolderIntoSlot(AmbienceSlot& slot, const juce::File& folder);
+    bool isLoadingSamples() const { return sampleLoader.getNumPendingJobs() > 0; }
     
 
 
