@@ -18,10 +18,6 @@ public:
     AudioSamplePlayer();
 
     void prepareSamplePlayer(double sampleRate, int samplesPerBlock);
-
-  
-    bool loadBuffer(LoadedSample::Ptr newSample, double newSourceSampleRate);
-
     void passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples);
 
     
@@ -47,27 +43,16 @@ public:
     bool isSilent() const;
     SampleMailbox& getMailbox() { return mailbox; }
 
-    // Temporary: forward to the mailbox, so FileLoader and the processor still compile. Removed in piece 4.
-    void setSourceFile(const juce::File& file) { mailbox.setSourceFile(file); }
-    const juce::File& getSourceFile() const { return mailbox.getSourceFile(); }
-
 private:
     void scheduleNextRandomTrigger();
     LoadedSample::Ptr currentSoundSample;
-   
-    juce::AudioFormatManager formatManager;
-    double sourceSampleRate = 0.0;
     double currentSampleRate = 0.0;
 
     
     int position = 0;
     bool isPlaying = false;
     juce::LinearSmoothedValue<float> gainSmoother{ 0.0f };
-
-    
-   std::atomic<bool> isLoaded = false;
-
-    
+ 
     bool loopMode = true;
 
    

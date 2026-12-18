@@ -204,7 +204,7 @@ void FileLoader::updateSampleList()
 
 			if (it != samplePlayers.end())
 			{
-				const auto& file = it->second->getSourceFile();
+				const auto& file = it->second->getMailbox().getSourceFile();
 
 				if (file != juce::File{})
 					fileName = file.getFileName();
@@ -224,7 +224,7 @@ void FileLoader::updateSampleList()
 
 		if (it != samplePlayers.end())
 		{
-			const auto& file = it->second->getSourceFile();
+			const auto& file = it->second->getMailbox().getSourceFile();
 
 			if (file != juce::File{})
 				fileName = file.getFileName();

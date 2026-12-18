@@ -128,21 +128,6 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
         ++position;
     }
 }
-bool AudioSamplePlayer::loadBuffer(LoadedSample::Ptr newSample, double newSourceSampleRate)
-{
-    if (newSample == nullptr
-        || newSample->buffer.getNumSamples() == 0
-        || newSample->buffer.getNumChannels() == 0)
-        return false;
-
-    mailbox.post(newSample);
-    sourceSampleRate = newSourceSampleRate;
-    isLoaded.store(true);
-   /* DBG("Buffer loaded: " + juce::String(newSample->buffer.getNumChannels()) + " channels, " +
-        juce::String(newSample->buffer.getNumSamples()) + " samples");*/
-
-    return true;
-}
 
 void AudioSamplePlayer::setLoopMode(bool shouldLoop)
 {

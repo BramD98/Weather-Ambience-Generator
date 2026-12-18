@@ -327,7 +327,7 @@ bool WeatherAmbienceGeneratorAudioProcessor::loadLoopFolder(AmbienceSlot& slot, 
 	for (int i = 0; i < numToLoad; ++i)
 		sampleLoader.loadFile(files[i], slot.getLayer(i).getMailbox(), sampleRate);
 	for (int i = numToLoad; i < AmbienceSlot::maxLayers; ++i)
-		slot.getLayer(i).setSourceFile(juce::File{});
+		slot.getLayer(i).getMailbox().setSourceFile(juce::File{});
 
 	return true;
 }
@@ -468,7 +468,7 @@ void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
 		for (int i = 0; i < AmbienceSlot::maxLayers; ++i)
 		{
 			auto& layer = slot->getLayer(i);
-			const auto file = layer.getSourceFile();
+			const auto file = layer.getMailbox().getSourceFile();
 
 			if (file != juce::File{})
 				sampleLoader.loadFile(file, layer.getMailbox(), sampleRate);
@@ -477,7 +477,7 @@ void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
 
 	for (auto* player : { &thunderPlayer, &earthquakePlayer, &beastPlayer })
 	{
-		const auto file = player->getSourceFile();
+		const auto file = player->getMailbox().getSourceFile();
 
 		if (file != juce::File{})
 			sampleLoader.loadFile(file, player->getMailbox(), sampleRate);

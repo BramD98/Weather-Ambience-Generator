@@ -136,6 +136,9 @@ void SampleLoader::loadNow(const LoadJob& job)
 
     if (!readAndResample(job.file, job.sampleRate, buffer))
         return;
+    // An empty file makes no sound: don't hand it to anyone
+    if (buffer.getNumSamples() == 0 || buffer.getNumChannels() == 0)
+        return;
 
     LoadedSample::Ptr sample = new LoadedSample(std::move(buffer));
     allSamples.add(sample);
