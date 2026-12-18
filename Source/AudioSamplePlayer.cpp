@@ -33,6 +33,11 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
             currentSoundSample = pendingSoundSample;
             pendingSoundSample = nullptr;
             needsRandomStart.store(true);
+            if (!loopMode)
+            {
+                isPlaying = false;
+                position = 0;
+            }
         }
     }
     if (shouldTrigger.load())

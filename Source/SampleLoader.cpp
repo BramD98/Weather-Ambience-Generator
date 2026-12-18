@@ -80,7 +80,16 @@ bool SampleLoader::readAndResample(const juce::File& file, double targetSampleRa
     const int sourceLength = static_cast<int>(reader->lengthInSamples);
 
     juce::AudioBuffer<float> sourceBuffer(numChannels, sourceLength);
-    reader->read(&sourceBuffer, 0, sourceLength, 0, true, true);
+    const int chunkSize = 65536;
+
+    for (int start = 0; start < sourceLength; start += chunkSize)
+    {
+        if (threadShouldExit())
+            return false;
+
+        const int numToRead = juce::jmin(chunkSize, sourceLength - start);
+        reader->read(&sourceBuffer, start, numToRead, start, true, true);
+    }
 
     // Same rate: no resampling needed
     if (std::abs(reader->sampleRate - targetSampleRate) < 0.1)
@@ -97,6 +106,8 @@ bool SampleLoader::readAndResample(const juce::File& file, double targetSampleRa
 
     for (int channel = 0; channel < numChannels; ++channel)
     {
+        if (threadShouldExit())
+            return false;
         juce::LagrangeInterpolator interpolator;
         interpolator.process(speedRatio,
             sourceBuffer.getReadPointer(channel),
