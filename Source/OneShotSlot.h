@@ -24,6 +24,7 @@ public:
     // --- audio thread (or prepareToPlay) ---
     void prepare(double sampleRate);
     void setVolume(float newVolumeLinear);
+    void setRandomTrigger(bool enabled, float minSeconds, float maxSeconds);
     void process(juce::AudioBuffer<float>& buffer);
 
     // --- UI thread ---
@@ -42,6 +43,7 @@ private:
     };
 
     void startVoice();              // audio thread: pick a file, give it to a free voice
+    void drawNextInterval();        // audio thread: pick when the next random hit comes
 
     std::array<SampleMailbox, maxFiles> fileMailboxes;   // loader posts here
     std::array<LoadedSample::Ptr, maxFiles> files;       // audio thread only
@@ -52,6 +54,12 @@ private:
 
     juce::LinearSmoothedValue<float> volume{ 0.0f };     // audio thread only
     juce::Random random;                                 // audio thread only
+
+    double sampleRate{ 44100.0 };          // set in prepare
+    bool randomEnabled{ false };           // audio thread only
+    float minIntervalSeconds{ 5.0f };      // audio thread only
+    float maxIntervalSeconds{ 10.0f };     // audio thread only
+    int samplesUntilNext{ 0 };             // audio thread only: countdown to the next random hit
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OneShotSlot)
 };

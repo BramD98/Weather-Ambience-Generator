@@ -11,6 +11,8 @@
 #include "OneShotSlot.h"
 void OneShotSlot::prepare(double sampleRate)
 {
+    this->sampleRate = sampleRate;
+    randomEnabled = false;
     volume.reset(sampleRate, 0.05);   // 50 ms ramp, same as the players
 
     // Start from silence: no voice is playing
@@ -49,6 +51,8 @@ SampleMailbox& OneShotSlot::getFileMailbox(int index)
 }
 void OneShotSlot::process(juce::AudioBuffer<float>& buffer)
 {
+    const int numSamples = buffer.getNumSamples();
+    const int numOutputChannels = buffer.getNumChannels();
     // 1. New sounds from the loader? Take them (never waits)
     for (int i = 0; i < maxFiles; ++i)
         fileMailboxes[i].tryCollect(files[i]);
@@ -56,10 +60,20 @@ void OneShotSlot::process(juce::AudioBuffer<float>& buffer)
     // 2. Did the UI leave a trigger note? Read it AND clear it in one step
     if (triggerRequested.exchange(false))
         startVoice();
+    // 2b. Random hits: count down, fire at zero, then draw the next wait
+    if (randomEnabled)
+    {
+        samplesUntilNext -= numSamples;
+
+        if (samplesUntilNext <= 0)
+        {
+            startVoice();
+            drawNextInterval();
+        }
+    }
 
     // 3. Play every active voice
-    const int numSamples = buffer.getNumSamples();
-    const int numOutputChannels = buffer.getNumChannels();
+   
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -121,4 +135,23 @@ void OneShotSlot::startVoice()
 
     // All 4 voices busy: this hit is dropped for now.
     
+}
+
+void OneShotSlot::setRandomTrigger(bool enabled, float minSeconds, float maxSeconds)
+{
+    minIntervalSeconds = juce::jmax(0.1f, minSeconds);
+    maxIntervalSeconds = juce::jmax(minIntervalSeconds, maxSeconds);
+
+    // Just switched on? Wait one interval before the first hit
+    if (enabled && !randomEnabled)
+        drawNextInterval();
+
+    randomEnabled = enabled;
+}
+
+void OneShotSlot::drawNextInterval()
+{
+    const float seconds = minIntervalSeconds
+        + random.nextFloat() * (maxIntervalSeconds - minIntervalSeconds);
+    samplesUntilNext = static_cast<int>(seconds * sampleRate);
 }
