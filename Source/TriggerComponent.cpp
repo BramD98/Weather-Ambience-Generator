@@ -48,9 +48,8 @@ TriggerComponent::TriggerComponent(const juce::String& title)
     triggerButton.setButtonText("Manual Trigger");
     triggerButton.setClickingTogglesState(false);
     triggerButton.onClick = [this]() {
-        if (playerPtr != nullptr) {
-            playerPtr->trigger();
-        }
+        if (slotPtr != nullptr)
+            slotPtr->triggerNow();
         };
     addAndMakeVisible(triggerButton);
 
@@ -243,7 +242,7 @@ void TriggerComponent::setGainAttachment(juce::AudioProcessorValueTreeState& apv
 
 }
 
-void TriggerComponent::setPlayer(AudioSamplePlayer* player)
+void TriggerComponent::setSlot(OneShotSlot* slot)
 {
-    playerPtr = player;
+    slotPtr = slot;
 }

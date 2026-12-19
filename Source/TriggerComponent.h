@@ -10,7 +10,7 @@
 
 #pragma once
 #include <JuceHeader.h>
-#include "AudioSamplePlayer.h"
+#include "OneShotSlot.h"
 
 
 class TriggerComponent : public juce::Component
@@ -30,7 +30,7 @@ public:
     void setMinIntervalAttachment(juce::AudioProcessorValueTreeState& apvts, const juce::String& parameterID);
     void setMaxIntervalAttachment(juce::AudioProcessorValueTreeState& apvts, const juce::String& parameterID);
     void setGainAttachment(juce::AudioProcessorValueTreeState& apvts, const juce::String& parameterID);
-    void setPlayer(AudioSamplePlayer* player);
+    void setSlot(OneShotSlot* slot);
     
     void setButtonImage(const juce::Image& image);
 
@@ -38,7 +38,7 @@ public:
 
 private:
     juce::Label componentTitle;
-    AudioSamplePlayer* playerPtr = nullptr;
+    OneShotSlot* slotPtr = nullptr;
 
     
     juce::TextButton triggerButton;

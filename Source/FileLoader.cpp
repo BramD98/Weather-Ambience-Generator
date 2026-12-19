@@ -152,6 +152,14 @@ void FileLoader::registerPlayer(const juce::String& name, AudioSamplePlayer* pla
 		updateSampleList();
 	}
 }
+void FileLoader::registerOneShotSlot(const juce::String& name, OneShotSlot* slot)
+{
+	if (slot != nullptr)
+	{
+		oneShotSlots[name] = slot;
+		updateSampleList();
+	}
+}
 
 bool FileLoader::loadFileForPlayer(const juce::String& playerName, const juce::File& file)
 {
@@ -214,23 +222,24 @@ void FileLoader::updateSampleList()
 		}
 	}
 
-	// --- One Shots ---
+	// --- One Shots: one line per loaded file ---
 	for (auto& category : oneShotCategories)
 	{
-		juce::String playerName = category;
+		auto it = oneShotSlots.find(category);
 
-		juce::String fileName = "_";
-		auto it = samplePlayers.find(playerName);
-
-		if (it != samplePlayers.end())
+		if (it == oneShotSlots.end() || it->second->getNumFiles() == 0)
 		{
-			const auto& file = it->second->getMailbox().getSourceFile();
-
-			if (file != juce::File{})
-				fileName = file.getFileName();
+			text += category + " : _\n";
+			continue;
 		}
 
-		text += playerName + " : " + fileName + "\n";
+		OneShotSlot* slot = it->second;
+
+		for (int i = 0; i < slot->getNumFiles(); ++i)
+		{
+			const auto& file = slot->getFileMailbox(i).getSourceFile();
+			text += category + " " + juce::String(i + 1) + " : " + file.getFileName() + "\n";
+		}
 	}
 
 	sampleList.setText(text, juce::dontSendNotification);
@@ -271,8 +280,8 @@ void FileLoader::showLoadFilesMenu()
 	juce::PopupMenu oneShotsMenu;
 	for (auto& category : oneShotCategories)
 	{
-		oneShotsMenu.addItem(id, category);
-		(*targets)[id] = category;
+		oneShotsMenu.addItem(id, category + " folder...");
+		(*folderTargets)[id] = category;
 		++id;
 	}
 
@@ -340,6 +349,18 @@ void FileLoader::openFolderChooserForSlot(const juce::String& slotName)
 
 bool FileLoader::loadFolderForSlot(const juce::String& slotName, const juce::File& folder)
 {
+	// One-shot slot with this name? Load the folder into it
+	auto oneShotIt = oneShotSlots.find(slotName);
+
+	if (oneShotIt != oneShotSlots.end())
+	{
+		if (onLoadOneShotFolder == nullptr || !onLoadOneShotFolder(*oneShotIt->second, folder))
+			return false;
+
+		updateSampleList();
+		return true;
+	}
+
 	auto it = slots.find(slotName);
 
 	if (it == slots.end())

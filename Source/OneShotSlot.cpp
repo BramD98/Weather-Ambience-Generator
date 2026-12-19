@@ -115,8 +115,22 @@ void OneShotSlot::startVoice()
     if (fileCount == 0)
         return;
 
-    // Pick a random file. Still loading? Skip this hit.
-    const int fileIndex = random.nextInt(fileCount);
+    int fileIndex = 0;
+
+    if (fileCount == 1)
+    {
+        fileIndex = 0;                                   // only one file: nothing to choose
+    }
+    else if (lastFileIndex >= 0 && lastFileIndex < fileCount)
+    {
+        fileIndex = random.nextInt(fileCount - 1);       // pick among the OTHER files...
+        if (fileIndex >= lastFileIndex)
+            ++fileIndex;                                 // ...by skipping over the last one
+    }
+    else
+    {
+        fileIndex = random.nextInt(fileCount);           // first hit (or new folder): any file
+    }
 
     if (files[fileIndex] == nullptr)
         return;
@@ -129,6 +143,7 @@ void OneShotSlot::startVoice()
             voice.sample = files[fileIndex];
             voice.position = 0;
             voice.active = true;
+            lastFileIndex = fileIndex;   // remember it only once it really plays
             return;
         }
     }

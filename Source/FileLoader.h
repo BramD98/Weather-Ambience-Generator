@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include "AmbienceSlot.h"
+#include "OneShotSlot.h"
 
 class FileLoader : public juce::Component
 {
@@ -16,6 +17,8 @@ public:
     ~FileLoader() override;
 
     void registerSlot(const juce::String& name, AmbienceSlot* slot);
+    void registerOneShotSlot(const juce::String& name, OneShotSlot* slot);
+    std::function<bool(OneShotSlot&, const juce::File&)> onLoadOneShotFolder;
     std::function<bool(AmbienceSlot&, const juce::File&)> onLoadFolder;
 
     void paint(juce::Graphics& g) override;
@@ -39,6 +42,7 @@ private:
     void showLoadFilesMenu();
     void openFileChooserForPlayer(const juce::String& playerName);
     std::map<juce::String, AmbienceSlot*> slots;
+    std::map<juce::String, OneShotSlot*> oneShotSlots;
     void openFolderChooserForSlot(const juce::String& slotName);
     bool loadFolderForSlot(const juce::String& slotName, const juce::File& folder);
 

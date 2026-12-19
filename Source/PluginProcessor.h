@@ -18,6 +18,7 @@
 #include "WeatherAudioMapper.h"
 #include "AmbienceSlot.h"
 #include "SampleLoader.h"
+#include "OneShotSlot.h"
 
 
 
@@ -82,9 +83,9 @@ public:
     AmbienceSlot waterSlot;
 
     //One Shots
-    AudioSamplePlayer thunderPlayer;
-    AudioSamplePlayer earthquakePlayer;
-    AudioSamplePlayer beastPlayer;
+    OneShotSlot thunderSlot;
+    OneShotSlot earthquakeSlot;
+    OneShotSlot beastSlot;
    
     
    
@@ -93,6 +94,7 @@ public:
 
     bool loadFileIntoPlayer(AudioSamplePlayer& player, const juce::File& file);
     bool loadFolderIntoSlot(AmbienceSlot& slot, const juce::File& folder);
+    bool loadFolderIntoOneShotSlot(OneShotSlot& slot, const juce::File& folder);
     bool isLoadingSamples() const { return sampleLoader.getNumPendingJobs() > 0; }
     
 
@@ -104,7 +106,7 @@ private:
     void PrepareSamplePlayers(double sampleRate, int samplesPerBlock);
     void loadDefaultSoundSet(double sampleRate);
     bool loadLoopFolder(AmbienceSlot& slot, const juce::File& folder, double sampleRate);
-    void loadOneShotFolder(AudioSamplePlayer& player,const juce::File& folder, double sampleRate);
+    bool loadOneShotFolder(OneShotSlot& slot, const juce::File& folder, double sampleRate);
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;
     float calculateSmartGainCompensation();

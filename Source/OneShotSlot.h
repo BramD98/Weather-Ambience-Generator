@@ -18,6 +18,7 @@
 class OneShotSlot
 {
 public:
+    OneShotSlot() = default;
     static constexpr int maxFiles{ 8 };
     static constexpr int maxVoices{ 4 };
 
@@ -60,6 +61,7 @@ private:
     float minIntervalSeconds{ 5.0f };      // audio thread only
     float maxIntervalSeconds{ 10.0f };     // audio thread only
     int samplesUntilNext{ 0 };             // audio thread only: countdown to the next random hit
+    int lastFileIndex{ -1 };   // audio thread only: which shelf place played last (-1 = none yet)
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OneShotSlot)
 };

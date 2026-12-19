@@ -77,23 +77,27 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 		{
 			return audioProcessor.loadFolderIntoSlot(slot, folder);
 		};
+	fileLoader.onLoadOneShotFolder = [this](OneShotSlot& slot, const juce::File& folder)
+		{
+			return audioProcessor.loadFolderIntoOneShotSlot(slot, folder);
+		};
 
 	addAndMakeVisible(thunderComponent);
-	thunderComponent.setPlayer(&audioProcessor.thunderPlayer);
+	thunderComponent.setSlot(&audioProcessor.thunderSlot);
 	thunderComponent.setRandomToggleAttachment(audioProcessor.apvts, randomThunderToggleParamID.getParamID());
 	thunderComponent.setMinIntervalAttachment(audioProcessor.apvts, minIntervalThunderParamID.getParamID());
 	thunderComponent.setMaxIntervalAttachment(audioProcessor.apvts, maxIntervalThunderParamID.getParamID());
 	thunderComponent.setGainAttachment(audioProcessor.apvts, randomThunderGainParamID.getParamID());
 
 	addAndMakeVisible(earthquakeComponent);
-	earthquakeComponent.setPlayer(&audioProcessor.earthquakePlayer);
+	earthquakeComponent.setSlot(&audioProcessor.earthquakeSlot);
 	earthquakeComponent.setRandomToggleAttachment(audioProcessor.apvts, randomEarthquakeToggleParamID.getParamID());
 	earthquakeComponent.setMinIntervalAttachment(audioProcessor.apvts, minIntervalEarthquakeParamID.getParamID());
 	earthquakeComponent.setMaxIntervalAttachment(audioProcessor.apvts, maxIntervalEarthquakeParamID.getParamID());
 	earthquakeComponent.setGainAttachment(audioProcessor.apvts, randomEarthquakeGainParamID.getParamID());
 
 	addAndMakeVisible(beastComponent);
-	beastComponent.setPlayer(&audioProcessor.beastPlayer);
+	beastComponent.setSlot(&audioProcessor.beastSlot);
 	beastComponent.setRandomToggleAttachment(audioProcessor.apvts, randomBeastToggleParamID.getParamID());
 	beastComponent.setMinIntervalAttachment(audioProcessor.apvts, minIntervalBeastParamID.getParamID());
 	beastComponent.setMaxIntervalAttachment(audioProcessor.apvts, maxIntervalBeastParamID.getParamID());
@@ -258,9 +262,9 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::registerFileLoaderPlayers()
 	fileLoader.registerPlayer("Mid Water", &audioProcessor.waterSlot.getLayer(1));
 	fileLoader.registerPlayer("Heavy Water", &audioProcessor.waterSlot.getLayer(2));
 
-	fileLoader.registerPlayer("Thunder", &audioProcessor.thunderPlayer);
-	fileLoader.registerPlayer("Earthquake", &audioProcessor.earthquakePlayer);
-	fileLoader.registerPlayer("Beast", &audioProcessor.beastPlayer);
+	fileLoader.registerOneShotSlot("Thunder", &audioProcessor.thunderSlot);
+	fileLoader.registerOneShotSlot("Earthquake", &audioProcessor.earthquakeSlot);
+	fileLoader.registerOneShotSlot("Beast", &audioProcessor.beastSlot);
 
 	fileLoader.registerSlot("Wind", &audioProcessor.windSlot);
 	fileLoader.registerSlot("Rain", &audioProcessor.rainSlot);
