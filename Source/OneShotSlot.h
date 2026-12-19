@@ -26,6 +26,7 @@ public:
     void prepare(double sampleRate);
     void setVolume(float newVolumeLinear);
     void setRandomTrigger(bool enabled, float minSeconds, float maxSeconds);
+    void setVolumeVariation(float newDb);   // +/- dB per hit, 0 = off
     void process(juce::AudioBuffer<float>& buffer);
 
     // --- UI thread ---
@@ -46,11 +47,13 @@ private:
         bool fadingOut{ false };       // being stolen: fading to silence
         float fadeGain{ 1.0f };        // 1 = full level, 0 = silent
         LoadedSample::Ptr nextSample;  // the hit that waits for the fade to finish
+        float hitGain{ 1.0f };         // this hit's random level (drawn at its start)
     };
 
     void startVoice();              // audio thread: pick a file, give it to a free voice
     void finishVoice(Voice& voice);   // audio thread: start the waiting hit, or free the voice
     void drawNextInterval();        // audio thread: pick when the next random hit comes
+    float drawHitGain();           // audio thread: random level for a new hit
 
     std::array<SampleMailbox, maxFiles> fileMailboxes;   // loader posts here
     std::array<LoadedSample::Ptr, maxFiles> files;       // audio thread only
@@ -70,6 +73,7 @@ private:
     int lastFileIndex{ -1 };   // audio thread only: which shelf place played last (-1 = none yet)
     juce::uint32 startCounter{ 0 };   // counts every start, to know which voice is oldest
     float fadeStep{ 0.0f };           // how much fadeGain drops per sample (5 ms fade)
+    float volumeVariationDb{ 0.0f };   // audio thread only: +/- dB per hit, 0 = off
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OneShotSlot)
 };

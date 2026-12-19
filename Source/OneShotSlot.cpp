@@ -98,8 +98,7 @@ void OneShotSlot::process(juce::AudioBuffer<float>& buffer)
             }
 
             const int numSourceChannels = source.getNumChannels();
-            const float voiceGain = g * voice.fadeGain;     // slot volume x this voice's fade
-
+            const float voiceGain = g * voice.fadeGain * voice.hitGain;
             for (int channel = 0; channel < numOutputChannels; ++channel)
             {
                 const int sourceChannel = juce::jmin(channel, numSourceChannels - 1);
@@ -158,6 +157,7 @@ void OneShotSlot::startVoice()
             lastFileIndex = fileIndex;   // remember it only once it really plays
             voice.startedAt = ++startCounter;
             voice.fadeGain = 1.0f;
+            voice.hitGain = drawHitGain();
             voice.fadingOut = false;
             return;
         }
@@ -206,4 +206,16 @@ void OneShotSlot::finishVoice(Voice& voice)
     voice.fadeGain = 1.0f;
     voice.fadingOut = false;
     voice.active = (voice.sample != nullptr);
+    voice.hitGain = drawHitGain();   // the waiting hit gets its own level too
+}
+void OneShotSlot::setVolumeVariation(float newDb)
+{
+    volumeVariationDb = juce::jlimit(0.0f, 12.0f, newDb);
+}
+
+float OneShotSlot::drawHitGain()
+{
+    // Random number between -X and +X dB, turned into a gain factor
+    const float db = (random.nextFloat() * 2.0f - 1.0f) * volumeVariationDb;
+    return juce::Decibels::decibelsToGain(db);
 }

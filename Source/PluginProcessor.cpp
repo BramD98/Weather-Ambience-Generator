@@ -205,12 +205,15 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 
 	thunderSlot.setRandomTrigger(params.randomThunderToggle, params.minIntThunder, params.maxIntThunder);
 	thunderSlot.setVolume(params.randomThunderGain);
+	thunderSlot.setVolumeVariation(3.0f);
 
 	earthquakeSlot.setRandomTrigger(params.randomEarthquakeToggle, params.minIntEarthquake, params.maxIntEarthquake);
 	earthquakeSlot.setVolume(params.randomEarthquakeGain);
+	earthquakeSlot.setVolumeVariation(3.0f);
 
 	beastSlot.setRandomTrigger(params.randomBeastToggle, params.minIntBeast, params.maxIntBeast);
 	beastSlot.setVolume(params.randomBeastGain);
+	beastSlot.setVolumeVariation(10.0f);
 
 	ProcessSamplePlayers(buffer);
 
