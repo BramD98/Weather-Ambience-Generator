@@ -1,0 +1,57 @@
+/*
+  ==============================================================================
+
+    OneShotSlot.h
+    Created: 19 Dec 2026 1:10:59pm
+    Author:  Bram
+
+  ==============================================================================
+*/
+
+#pragma once
+#include <JuceHeader.h>
+#include <array>
+#include <atomic>
+#include "LoadedSample.h"
+#include "SampleMailbox.h"
+
+class OneShotSlot
+{
+public:
+    static constexpr int maxFiles{ 8 };
+    static constexpr int maxVoices{ 4 };
+
+    // --- audio thread (or prepareToPlay) ---
+    void prepare(double sampleRate);
+    void setVolume(float newVolumeLinear);
+    void process(juce::AudioBuffer<float>& buffer);
+
+    // --- UI thread ---
+    void triggerNow();                      // only leaves a note for the audio thread
+    void setNumFiles(int newNumFiles);
+    int getNumFiles() const;
+    SampleMailbox& getFileMailbox(int index);
+
+private:
+    // One sound that is playing right now
+    struct Voice
+    {
+        LoadedSample::Ptr sample;   // which sound (holding it keeps it alive)
+        int position{ 0 };          // where in that sound we are
+        bool active{ false };       // is this voice playing?
+    };
+
+    void startVoice();              // audio thread: pick a file, give it to a free voice
+
+    std::array<SampleMailbox, maxFiles> fileMailboxes;   // loader posts here
+    std::array<LoadedSample::Ptr, maxFiles> files;       // audio thread only
+    std::atomic<int> numFiles{ 0 };                      // UI writes, audio reads
+
+    std::array<Voice, maxVoices> voices;                 // audio thread only
+    std::atomic<bool> triggerRequested{ false };         // UI writes, audio reads + clears
+
+    juce::LinearSmoothedValue<float> volume{ 0.0f };     // audio thread only
+    juce::Random random;                                 // audio thread only
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OneShotSlot)
+};
