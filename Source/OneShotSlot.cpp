@@ -99,13 +99,22 @@ void OneShotSlot::process(juce::AudioBuffer<float>& buffer)
 
             const int numSourceChannels = source.getNumChannels();
             const float voiceGain = g * voice.fadeGain * voice.hitGain;
+            const int length = source.getNumSamples();
+            const int index = static_cast<int>(voice.position);                   // the sample before us
+            const int nextIndex = juce::jmin(index + 1, length - 1);              // the sample after us (never past the end)
+            const float frac = static_cast<float>(voice.position - index);       // how far between them, 0..1
+
             for (int channel = 0; channel < numOutputChannels; ++channel)
             {
                 const int sourceChannel = juce::jmin(channel, numSourceChannels - 1);
-                buffer.addSample(channel, i, source.getSample(sourceChannel, voice.position) * voiceGain);
+                const float a = source.getSample(sourceChannel, index);
+                const float b = source.getSample(sourceChannel, nextIndex);
+                const float value = a + frac * (b - a);                          // straight line from a to b
+
+                buffer.addSample(channel, i, value * voiceGain);
             }
 
-            ++voice.position;
+            voice.position += voice.rate;      // was ++voice.position
 
             // Being stolen? Turn down a little; at 0 the waiting hit takes over
             if (voice.fadingOut)
@@ -158,6 +167,7 @@ void OneShotSlot::startVoice()
             voice.startedAt = ++startCounter;
             voice.fadeGain = 1.0f;
             voice.hitGain = drawHitGain();
+            voice.rate = drawRate();
             voice.fadingOut = false;
             return;
         }
@@ -207,6 +217,7 @@ void OneShotSlot::finishVoice(Voice& voice)
     voice.fadingOut = false;
     voice.active = (voice.sample != nullptr);
     voice.hitGain = drawHitGain();   // the waiting hit gets its own level too
+    voice.rate = drawRate();
 }
 void OneShotSlot::setVolumeVariation(float newDb)
 {
@@ -218,4 +229,15 @@ float OneShotSlot::drawHitGain()
     // Random number between -X and +X dB, turned into a gain factor
     const float db = (random.nextFloat() * 2.0f - 1.0f) * volumeVariationDb;
     return juce::Decibels::decibelsToGain(db);
+}
+void OneShotSlot::setPitchVariation(float newSemitones)
+{
+    pitchVariationSemitones = juce::jlimit(0.0f, 12.0f, newSemitones);
+}
+
+double OneShotSlot::drawRate()
+{
+    // Random number between -X and +X semitones, turned into a speed
+    const double semitones = (random.nextDouble() * 2.0 - 1.0) * pitchVariationSemitones;
+    return std::pow(2.0, semitones / 12.0);
 }

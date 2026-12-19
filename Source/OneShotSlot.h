@@ -27,6 +27,7 @@ public:
     void setVolume(float newVolumeLinear);
     void setRandomTrigger(bool enabled, float minSeconds, float maxSeconds);
     void setVolumeVariation(float newDb);   // +/- dB per hit, 0 = off
+    void setPitchVariation(float newSemitones);
     void process(juce::AudioBuffer<float>& buffer);
 
     // --- UI thread ---
@@ -40,7 +41,8 @@ private:
     struct Voice
     {
         LoadedSample::Ptr sample;      // which sound (holding it keeps it alive)
-        int position{ 0 };             // where in that sound we are
+        double position{ 0.0 };        // where in the sound we are (can be between two samples)
+        double rate{ 1.0 };            // how fast we move: 1 = normal, 1.06 = +1 semitone
         bool active{ false };          // is this voice playing?
 
         juce::uint32 startedAt{ 0 };   // start number: bigger = started later
@@ -54,6 +56,7 @@ private:
     void finishVoice(Voice& voice);   // audio thread: start the waiting hit, or free the voice
     void drawNextInterval();        // audio thread: pick when the next random hit comes
     float drawHitGain();           // audio thread: random level for a new hit
+    double drawRate();
 
     std::array<SampleMailbox, maxFiles> fileMailboxes;   // loader posts here
     std::array<LoadedSample::Ptr, maxFiles> files;       // audio thread only
@@ -74,6 +77,7 @@ private:
     juce::uint32 startCounter{ 0 };   // counts every start, to know which voice is oldest
     float fadeStep{ 0.0f };           // how much fadeGain drops per sample (5 ms fade)
     float volumeVariationDb{ 0.0f };   // audio thread only: +/- dB per hit, 0 = off
+    float pitchVariationSemitones{ 0.0f };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OneShotSlot)
 };
