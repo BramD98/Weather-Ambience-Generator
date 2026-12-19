@@ -14,6 +14,7 @@ void OneShotSlot::prepare(double sampleRate)
     this->sampleRate = sampleRate;
     randomEnabled = false;
     volume.reset(sampleRate, 0.05);   // 50 ms ramp, same as the players
+    fadeStep = 1.0f / static_cast<float>(0.005 * sampleRate);   // 5 ms from 1 to 0
 
     // Start from silence: no voice is playing
     for (auto& voice : voices)
@@ -21,6 +22,9 @@ void OneShotSlot::prepare(double sampleRate)
         voice.active = false;
         voice.sample = nullptr;
         voice.position = 0;
+        voice.fadingOut = false;
+        voice.fadeGain = 1.0f;
+        voice.nextSample = nullptr;
     }
 }
 
@@ -86,24 +90,32 @@ void OneShotSlot::process(juce::AudioBuffer<float>& buffer)
 
             const auto& source = voice.sample->buffer;
 
-            // Reached the end of the sound? This voice is free again
+            // Reached the end of the sound? Start the waiting hit, or free the voice
             if (voice.position >= source.getNumSamples())
             {
-                voice.active = false;
-                voice.sample = nullptr;   // let go; the loader's list still holds it
+                finishVoice(voice);
                 continue;
             }
 
             const int numSourceChannels = source.getNumChannels();
+            const float voiceGain = g * voice.fadeGain;     // slot volume x this voice's fade
 
             for (int channel = 0; channel < numOutputChannels; ++channel)
             {
-                // Mono file: both speakers read channel 0
                 const int sourceChannel = juce::jmin(channel, numSourceChannels - 1);
-                buffer.addSample(channel, i, source.getSample(sourceChannel, voice.position) * g);
+                buffer.addSample(channel, i, source.getSample(sourceChannel, voice.position) * voiceGain);
             }
 
             ++voice.position;
+
+            // Being stolen? Turn down a little; at 0 the waiting hit takes over
+            if (voice.fadingOut)
+            {
+                voice.fadeGain -= fadeStep;
+
+                if (voice.fadeGain <= 0.0f)
+                    finishVoice(voice);
+            }
         }
     }
 }
@@ -144,11 +156,26 @@ void OneShotSlot::startVoice()
             voice.position = 0;
             voice.active = true;
             lastFileIndex = fileIndex;   // remember it only once it really plays
+            voice.startedAt = ++startCounter;
+            voice.fadeGain = 1.0f;
+            voice.fadingOut = false;
             return;
         }
     }
 
-    // All 4 voices busy: this hit is dropped for now.
+    // All voices busy: steal the oldest one
+    Voice* oldest = &voices[0];
+
+    for (auto& voice : voices)
+    {
+        if (voice.startedAt < oldest->startedAt)
+            oldest = &voice;
+    }
+
+    oldest->fadingOut = true;                 // fade the old sound out...
+    oldest->nextSample = files[fileIndex];    // ...then this one starts
+    oldest->startedAt = ++startCounter;       // it now counts as the newest
+    lastFileIndex = fileIndex;
     
 }
 
@@ -169,4 +196,14 @@ void OneShotSlot::drawNextInterval()
     const float seconds = minIntervalSeconds
         + random.nextFloat() * (maxIntervalSeconds - minIntervalSeconds);
     samplesUntilNext = static_cast<int>(seconds * sampleRate);
+}
+void OneShotSlot::finishVoice(Voice& voice)
+{
+    // A stolen hit waiting? It starts now on this voice. Otherwise the voice is free.
+    voice.sample = voice.nextSample;
+    voice.nextSample = nullptr;
+    voice.position = 0;
+    voice.fadeGain = 1.0f;
+    voice.fadingOut = false;
+    voice.active = (voice.sample != nullptr);
 }

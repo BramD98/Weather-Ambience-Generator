@@ -38,12 +38,18 @@ private:
     // One sound that is playing right now
     struct Voice
     {
-        LoadedSample::Ptr sample;   // which sound (holding it keeps it alive)
-        int position{ 0 };          // where in that sound we are
-        bool active{ false };       // is this voice playing?
+        LoadedSample::Ptr sample;      // which sound (holding it keeps it alive)
+        int position{ 0 };             // where in that sound we are
+        bool active{ false };          // is this voice playing?
+
+        juce::uint32 startedAt{ 0 };   // start number: bigger = started later
+        bool fadingOut{ false };       // being stolen: fading to silence
+        float fadeGain{ 1.0f };        // 1 = full level, 0 = silent
+        LoadedSample::Ptr nextSample;  // the hit that waits for the fade to finish
     };
 
     void startVoice();              // audio thread: pick a file, give it to a free voice
+    void finishVoice(Voice& voice);   // audio thread: start the waiting hit, or free the voice
     void drawNextInterval();        // audio thread: pick when the next random hit comes
 
     std::array<SampleMailbox, maxFiles> fileMailboxes;   // loader posts here
@@ -62,6 +68,8 @@ private:
     float maxIntervalSeconds{ 10.0f };     // audio thread only
     int samplesUntilNext{ 0 };             // audio thread only: countdown to the next random hit
     int lastFileIndex{ -1 };   // audio thread only: which shelf place played last (-1 = none yet)
+    juce::uint32 startCounter{ 0 };   // counts every start, to know which voice is oldest
+    float fadeStep{ 0.0f };           // how much fadeGain drops per sample (5 ms fade)
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OneShotSlot)
 };
