@@ -20,22 +20,12 @@ public:
     void prepareSamplePlayer(double sampleRate, int samplesPerBlock);
     void passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples);
 
-    
-    void trigger();      
     void start();      
     void stop();         
-    void rewind();
     void setGain(float newGain); 
 
-
-    void setLoopMode(bool shouldLoop); 
-    bool isLooping() const;
-
     
-    void setRandomTriggerEnabled(bool enabled);
-    void setRandomTriggerInterval(float minSeconds, float maxSeconds);
-    bool isRandomTriggerEnabled() const;
-    void getRandomTriggerInterval(float& minSeconds, float& maxSeconds) const;
+   
 
 
     bool getIsPlaying() const;
@@ -44,29 +34,14 @@ public:
     SampleMailbox& getMailbox() { return mailbox; }
 
 private:
-    void scheduleNextRandomTrigger();
-    LoadedSample::Ptr currentSoundSample;
-    double currentSampleRate = 0.0;
-
-    
+   
+    LoadedSample::Ptr currentSoundSample; 
     int position = 0;
     bool isPlaying = false;
     juce::LinearSmoothedValue<float> gainSmoother{ 0.0f };
- 
-    bool loopMode = true;
-
-   
-    std::atomic<bool> shouldTrigger{ false };  
-    std::atomic<bool> randomTriggerEnabled{ false };  
-    std::atomic<float> minRandomInterval{ 5.0f };  
-    std::atomic<float> maxRandomInterval{ 10.0f }; 
-    std::atomic<bool> needsRandomStart{ false };
-
-    
-    double samplesSinceLastTrigger = 0.0;
-    double samplesToNextTrigger = 0.0;
     juce::Random random;
     SampleMailbox mailbox; // Drops off audio, loader posts when ready, player collects
+    bool needsRandomStart{ false };   // audio thread only: jump to a random spot on the next block
    
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AudioSamplePlayer)

@@ -18,45 +18,17 @@ AudioSamplePlayer::AudioSamplePlayer()
 void AudioSamplePlayer::prepareSamplePlayer(double sampleRate, int samplesPerBlock)
 {
     gainSmoother.reset(sampleRate, 0.05);
-    currentSampleRate = sampleRate;
 }
 
 
 
 void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples)
 {
-
-    // A new sound waiting in the mailbox? Then it becomes the current one.
+    // A new sound waiting in the mailbox? Then it becomes the current one,
+    // and we start it at a random spot (so loops don't all start at 0 together)
     if (mailbox.tryCollect(currentSoundSample))
-    {
-        needsRandomStart.store(true);
-        if (!loopMode)
-        {
-            isPlaying = false;
-            position = 0;
-        }
-    }
-    if (shouldTrigger.load())
-    {
-        shouldTrigger.store(false);  
-        position = 0;     
-        isPlaying = true; 
-    }
+        needsRandomStart = true;
 
-    if (randomTriggerEnabled.load() && currentSoundSample != nullptr)
-    {
-        samplesSinceLastTrigger += numSamples;
-
-        if (samplesSinceLastTrigger >= samplesToNextTrigger)
-        {
-            
-            position = 0;
-            isPlaying = true;
-            scheduleNextRandomTrigger();
-        }
-    }
-
-   
     LoadedSample* sample = currentSoundSample.get();
 
     if (sample == nullptr || !isPlaying)
@@ -74,35 +46,21 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
 
     // Nothing to play if the file is empty or has no channels at all
     if (bufferLength == 0 || numSourceChannels == 0)
-    {
         return;
-    }
 
-    // Loops only: on the first start, jump to a random spot in the file
-    if (loopMode && needsRandomStart.exchange(false))
+    // New sound: jump to a random spot in the file
+    if (needsRandomStart)
     {
+        needsRandomStart = false;
         position = random.nextInt(bufferLength);
     }
 
     // Go through every sample (column) the audio block asks for, for example 512
     for (int i = 0; i < numSamples; ++i)
     {
-        // Did we reach the end of the file?
+        // End of the file? Loop: start again at the beginning
         if (position >= bufferLength)
-        {
-            if (loopMode)
-            {
-                // Loop: start again at the beginning
-                position = 0;
-            }
-            else
-            {
-                // One-shot: stop playing, rewind for next time, and leave
-                isPlaying = false;
-                position = 0;
-                return;
-            }
-        }
+            position = 0;
 
         // The smoothed volume for this one sample (moves a tiny bit each sample)
         const float g = gainSmoother.getNextValue();
@@ -129,22 +87,6 @@ void AudioSamplePlayer::passSampleToBuffer(juce::AudioBuffer<float>& outputBuffe
     }
 }
 
-void AudioSamplePlayer::setLoopMode(bool shouldLoop)
-{
-    loopMode = shouldLoop;  
-}
-
-bool AudioSamplePlayer::isLooping() const
-{
-    return loopMode;
-}
-
-
-
-void AudioSamplePlayer::trigger()
-{    
-        shouldTrigger.store(true);  
-}
 
 void AudioSamplePlayer::start()
 {
@@ -164,66 +106,6 @@ void AudioSamplePlayer::setGain(float newGain)
     gainSmoother.setTargetValue(juce::jmax(0.0f, newGain));
 }
 
-
-
-void AudioSamplePlayer::setRandomTriggerEnabled(bool enabled)
-{
-    
-    bool wasEnabled = randomTriggerEnabled.load();
-    randomTriggerEnabled.store(enabled);  
-
-    
-    if (enabled && !wasEnabled)
-    {
-        scheduleNextRandomTrigger();
-    }
-}
-
-void AudioSamplePlayer::setRandomTriggerInterval(float minSeconds, float maxSeconds)
-{
-   
-    if (minSeconds < 0.1f) minSeconds = 0.1f;
-    if (maxSeconds < minSeconds) maxSeconds = minSeconds;
-
-    float oldMin = minRandomInterval.load();
-    float oldMax = maxRandomInterval.load();
-
-    minRandomInterval.store(minSeconds);  
-    maxRandomInterval.store(maxSeconds);  
-
-    
-    if (randomTriggerEnabled.load() && (oldMin != minSeconds || oldMax != maxSeconds))
-    {
-        scheduleNextRandomTrigger();
-    }
-}
-
-bool AudioSamplePlayer::isRandomTriggerEnabled() const
-{
-    return randomTriggerEnabled.load();
-}
-
-void AudioSamplePlayer::getRandomTriggerInterval(float& minSeconds, float& maxSeconds) const
-{
-    minSeconds = minRandomInterval.load();
-    maxSeconds = maxRandomInterval.load();
-}
-
-void AudioSamplePlayer::scheduleNextRandomTrigger()
-{
-    
-    float minSec = minRandomInterval.load();
-    float maxSec = maxRandomInterval.load();
-
-    float intervalSeconds = minSec + random.nextFloat() * (maxSec - minSec);
-    samplesToNextTrigger = intervalSeconds * currentSampleRate;
-    samplesSinceLastTrigger = 0.0;
-}
-
-void AudioSamplePlayer::rewind()
-{
-    position = 0;
-}
 
 bool AudioSamplePlayer::getIsPlaying() const
 {
