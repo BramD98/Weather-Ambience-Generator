@@ -19,6 +19,7 @@
 #include "AmbienceSlot.h"
 #include "SampleLoader.h"
 #include "OneShotSlot.h"
+#include <array>
 
 
 
@@ -71,21 +72,12 @@ public:
 
     void updateWeatherParameters(const WeatherFetcher::WeatherData& data);
 
-    // Loopers
-    AmbienceSlot windSlot;
+    static constexpr int amountOfAmbSlots{ 8 };
+    static constexpr int amountOfOneShotSlots{ 8 };
 
-    AmbienceSlot rainSlot;
+    std::array<AmbienceSlot,amountOfAmbSlots> ambiences;
+    std::array<OneShotSlot, amountOfOneShotSlots> oneShots;
 
-    AmbienceSlot fireSlot;
-
-    AmbienceSlot citySlot;
-
-    AmbienceSlot waterSlot;
-
-    //One Shots
-    OneShotSlot thunderSlot;
-    OneShotSlot earthquakeSlot;
-    OneShotSlot beastSlot;
    
     
    

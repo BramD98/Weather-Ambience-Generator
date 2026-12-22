@@ -191,32 +191,32 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 	for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
 		params.smoothen();
 
-	windSlot.setVolume(params.windGain);
-	windSlot.setIntensity(params.windCrossfade / 2.0f);
-	rainSlot.setVolume(params.rainGain);
-	rainSlot.setIntensity(params.rainCrossfade / 2.0f);
-	fireSlot.setVolume(params.fireGain);
-	fireSlot.setIntensity(params.fireCrossfade / 2.0f);
-	citySlot.setVolume(params.cityGain);
-	citySlot.setIntensity(params.cityCrossfade / 2.0f);
-	waterSlot.setVolume(params.waterGain);
-	waterSlot.setIntensity(params.waterCrossfade / 2.0f);
+	ambiences[0].setVolume(params.windGain);
+	ambiences[0].setIntensity(params.windCrossfade / 2.0f);
+	ambiences[1].setVolume(params.rainGain);
+	ambiences[1].setIntensity(params.rainCrossfade / 2.0f);
+	ambiences[2].setVolume(params.fireGain);
+	ambiences[2].setIntensity(params.fireCrossfade / 2.0f);
+	ambiences[3].setVolume(params.cityGain);
+	ambiences[3].setIntensity(params.cityCrossfade / 2.0f);
+	ambiences[4].setVolume(params.waterGain);
+	ambiences[4].setIntensity(params.waterCrossfade / 2.0f);
 
 
-	thunderSlot.setRandomTrigger(params.randomThunderToggle, params.minIntThunder, params.maxIntThunder);
-	thunderSlot.setVolume(params.randomThunderGain);
-	thunderSlot.setVolumeVariation(3.0f);
-	thunderSlot.setPitchVariation(0.0f);
+	oneShots[0].setRandomTrigger(params.randomThunderToggle, params.minIntThunder, params.maxIntThunder);
+	oneShots[0].setVolume(params.randomThunderGain);
+	oneShots[0].setVolumeVariation(3.0f);
+	oneShots[0].setPitchVariation(0.0f);
 
-	earthquakeSlot.setRandomTrigger(params.randomEarthquakeToggle, params.minIntEarthquake, params.maxIntEarthquake);
-	earthquakeSlot.setVolume(params.randomEarthquakeGain);
-	earthquakeSlot.setVolumeVariation(3.0f);
-	earthquakeSlot.setPitchVariation(0.0f);
+	oneShots[1].setRandomTrigger(params.randomEarthquakeToggle, params.minIntEarthquake, params.maxIntEarthquake);
+	oneShots[1].setVolume(params.randomEarthquakeGain);
+	oneShots[1].setVolumeVariation(3.0f);
+	oneShots[1].setPitchVariation(0.0f);
 
-	beastSlot.setRandomTrigger(params.randomBeastToggle, params.minIntBeast, params.maxIntBeast);
-	beastSlot.setVolume(params.randomBeastGain);
-	beastSlot.setVolumeVariation(3.0f);
-	beastSlot.setPitchVariation(0.0f);
+	oneShots[2].setRandomTrigger(params.randomBeastToggle, params.minIntBeast, params.maxIntBeast);
+	oneShots[2].setVolume(params.randomBeastGain);
+	oneShots[2].setVolumeVariation(3.0f);
+	oneShots[2].setPitchVariation(0.0f);
 
 
 	ProcessSamplePlayers(buffer);
@@ -362,28 +362,27 @@ bool WeatherAmbienceGeneratorAudioProcessor::loadOneShotFolder(OneShotSlot& slot
 
 void WeatherAmbienceGeneratorAudioProcessor::PrepareSamplePlayers(double sampleRate, int samplesPerBlock)
 {
-	windSlot.prepare(sampleRate, samplesPerBlock);
-	rainSlot.prepare(sampleRate, samplesPerBlock);
-	fireSlot.prepare(sampleRate, samplesPerBlock);
-	citySlot.prepare(sampleRate, samplesPerBlock);
-	waterSlot.prepare(sampleRate, samplesPerBlock);
-
-	thunderSlot.prepare(sampleRate);
-	earthquakeSlot.prepare(sampleRate);
-	beastSlot.prepare(sampleRate);
-
+	for (auto& ambience : ambiences)
+	{
+		ambience.prepare(sampleRate,samplesPerBlock);
+	}
+	for (auto& oneShot : oneShots)
+	{
+		oneShot.prepare(sampleRate);
+	}
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::ProcessSamplePlayers(juce::AudioBuffer<float>& buffer)
 {
-	windSlot.process(buffer);
-	rainSlot.process(buffer);
-	fireSlot.process(buffer);
-	citySlot.process(buffer);
-	waterSlot.process(buffer);
-	thunderSlot.process(buffer);
-	earthquakeSlot.process(buffer);
-	beastSlot.process(buffer);
+	for (auto& ambience : ambiences)
+	{
+		ambience.process(buffer);
+	}
+
+	for (auto& oneShot : oneShots)
+	{
+		oneShot.process(buffer);
+	}
 }
 
 
@@ -470,11 +469,11 @@ float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
 
 void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
 {
-	for (auto* slot : { &windSlot, &rainSlot, &fireSlot, &citySlot, &waterSlot })
+	for (auto& slot : ambiences)
 	{
 		for (int i = 0; i < AmbienceSlot::maxLayers; ++i)
 		{
-			auto& layer = slot->getLayer(i);
+			auto& layer = slot.getLayer(i);
 			const auto file = layer.getMailbox().getSourceFile();
 
 			if (file != juce::File{})
@@ -482,11 +481,11 @@ void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
 		}
 	}
 
-	for (auto* slot : { &thunderSlot, &earthquakeSlot, &beastSlot })
+	for (auto& slot : oneShots)
 	{
 		for (int i = 0; i < OneShotSlot::maxFiles; ++i)
 		{
-			auto& mailbox = slot->getFileMailbox(i);
+			auto& mailbox = slot.getFileMailbox(i);
 			const auto file = mailbox.getSourceFile();
 
 			if (file != juce::File{})
@@ -498,18 +497,18 @@ void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
 void WeatherAmbienceGeneratorAudioProcessor::loadDefaultSoundSet(double sampleRate)
 {
 	const auto soundSet = getDefaultSoundSetFolder();
-	const auto loops = soundSet.getChildFile("Loops");
-	const auto oneShots = soundSet.getChildFile("OneShots");
+	const auto loopsFolder = soundSet.getChildFile("Loops");
+	const auto oneShotsFolder = soundSet.getChildFile("oneShotsFolder");
 
-	loadLoopFolder(windSlot, loops.getChildFile("Wind"), sampleRate);
-	loadLoopFolder(rainSlot, loops.getChildFile("Rain"), sampleRate);
-	loadLoopFolder(fireSlot, loops.getChildFile("Fire"), sampleRate);
-	loadLoopFolder(citySlot, loops.getChildFile("City"), sampleRate);
-	loadLoopFolder(waterSlot, loops.getChildFile("Water"), sampleRate);
+	loadLoopFolder(ambiences[0], loopsFolder.getChildFile("Wind"), sampleRate);
+	loadLoopFolder(ambiences[1], loopsFolder.getChildFile("Rain"), sampleRate);
+	loadLoopFolder(ambiences[2], loopsFolder.getChildFile("Fire"), sampleRate);
+	loadLoopFolder(ambiences[3], loopsFolder.getChildFile("City"), sampleRate);
+	loadLoopFolder(ambiences[4], loopsFolder.getChildFile("Water"), sampleRate);
 
-	loadOneShotFolder(thunderSlot,oneShots.getChildFile("Thunder"), sampleRate);
-	loadOneShotFolder(earthquakeSlot,oneShots.getChildFile("Earthquake"), sampleRate);
-	loadOneShotFolder(beastSlot,oneShots.getChildFile("Beast"), sampleRate);
+	loadOneShotFolder(oneShots[0], oneShotsFolder.getChildFile("Thunder"), sampleRate);
+	loadOneShotFolder(oneShots[1], oneShotsFolder.getChildFile("Earthquake"), sampleRate);
+	loadOneShotFolder(oneShots[2], oneShotsFolder.getChildFile("Beast"), sampleRate);
 }
 bool WeatherAmbienceGeneratorAudioProcessor::loadFolderIntoOneShotSlot(OneShotSlot& slot, const juce::File& folder)
 {
