@@ -191,33 +191,19 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 	for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
 		params.smoothen();
 
-	ambiences[0].setVolume(params.windGain);
-	ambiences[0].setIntensity(params.windCrossfade / 2.0f);
-	ambiences[1].setVolume(params.rainGain);
-	ambiences[1].setIntensity(params.rainCrossfade / 2.0f);
-	ambiences[2].setVolume(params.fireGain);
-	ambiences[2].setIntensity(params.fireCrossfade / 2.0f);
-	ambiences[3].setVolume(params.cityGain);
-	ambiences[3].setIntensity(params.cityCrossfade / 2.0f);
-	ambiences[4].setVolume(params.waterGain);
-	ambiences[4].setIntensity(params.waterCrossfade / 2.0f);
+	for (int i{ 0 }; i < amountOfAmbSlots; ++i)
+	{
+		ambiences[i].setVolume(params.ambienceParams[i].volume);
+		ambiences[i].setIntensity(params.ambienceParams[i].intensity);
+	}
 
-
-	oneShots[0].setRandomTrigger(params.randomThunderToggle, params.minIntThunder, params.maxIntThunder);
-	oneShots[0].setVolume(params.randomThunderGain);
-	oneShots[0].setVolumeVariation(3.0f);
-	oneShots[0].setPitchVariation(0.0f);
-
-	oneShots[1].setRandomTrigger(params.randomEarthquakeToggle, params.minIntEarthquake, params.maxIntEarthquake);
-	oneShots[1].setVolume(params.randomEarthquakeGain);
-	oneShots[1].setVolumeVariation(3.0f);
-	oneShots[1].setPitchVariation(0.0f);
-
-	oneShots[2].setRandomTrigger(params.randomBeastToggle, params.minIntBeast, params.maxIntBeast);
-	oneShots[2].setVolume(params.randomBeastGain);
-	oneShots[2].setVolumeVariation(3.0f);
-	oneShots[2].setPitchVariation(0.0f);
-
+	for (int i{ 0 }; i < amountOfOneShotSlots; ++i)
+	{
+		oneShots[i].setRandomTrigger(params.oneShotParams[i].random,params.oneShotParams[i].minInterval,params.oneShotParams[i].maxInterval);
+		oneShots[i].setVolume(params.oneShotParams[i].volume);
+		oneShots[i].setVolumeVariation(3.0f);
+		oneShots[i].setPitchVariation(1.0f);
+	}
 
 	ProcessSamplePlayers(buffer);
 
@@ -498,7 +484,7 @@ void WeatherAmbienceGeneratorAudioProcessor::loadDefaultSoundSet(double sampleRa
 {
 	const auto soundSet = getDefaultSoundSetFolder();
 	const auto loopsFolder = soundSet.getChildFile("Loops");
-	const auto oneShotsFolder = soundSet.getChildFile("oneShotsFolder");
+	const auto oneShotsFolder = soundSet.getChildFile("OneShots");
 
 	loadLoopFolder(ambiences[0], loopsFolder.getChildFile("Wind"), sampleRate);
 	loadLoopFolder(ambiences[1], loopsFolder.getChildFile("Rain"), sampleRate);

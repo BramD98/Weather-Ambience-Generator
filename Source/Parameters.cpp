@@ -28,7 +28,20 @@ juce::String MakeID(juce::String shortName, int slotIndex, juce::String fullName
 
 Parameters::Parameters(juce::AudioProcessorValueTreeState& apvts)
 {
-	//Loops
+	for (int i{ 0 }; i < amountOfAmbSlots; ++i)
+	{
+		castParameter(apvts, juce::ParameterID{ MakeID("amb", i, "volume"), 1 }, ambienceParams[i].volumeParam);
+		castParameter(apvts, juce::ParameterID{ MakeID("amb", i, "intensity"), 1 }, ambienceParams[i].intensityParam);
+	}
+
+	for (int i{ 0 }; i < amountOfOneShotSlots; ++i)
+	{
+		castParameter(apvts, juce::ParameterID{ MakeID("os",i,"volume"),1 }, oneShotParams[i].volumeParam);
+		castParameter(apvts, juce::ParameterID{ MakeID("os",i,"random"),1 }, oneShotParams[i].randomParam);
+		castParameter(apvts, juce::ParameterID{ MakeID("os",i,"minInterval"),1 }, oneShotParams[i].minIntervalParam);
+		castParameter(apvts, juce::ParameterID{ MakeID("os",i,"maxInterval"),1 }, oneShotParams[i].maxIntervalParam);
+	}
+	////Loops
 	castParameter(apvts, windGainParamID, windGainParam);
 	castParameter(apvts, windCrossfadeParamID, windCrossfadeParam);
 	castParameter(apvts, rainGainParamID, rainGainParam);
@@ -210,6 +223,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
 void Parameters::prepareToPlay(double sampleRate) noexcept
 {
 	double duration = 0.02;
+
+	for (auto& ambience : ambienceParams)
+	{
+		ambience.volumeSmoother.reset(sampleRate, duration);
+		ambience.intensitySmoother.reset(sampleRate, duration);
+	}
+
+	for (auto& oneShot : oneShotParams)
+	{
+		oneShot.volumeSmoother.reset(sampleRate,duration);
+	}
 	//Loops
 	windGainSmoother.reset(sampleRate, duration);
 	windCrossfadeSmoother.reset(sampleRate, duration);
@@ -232,6 +256,19 @@ void Parameters::prepareToPlay(double sampleRate) noexcept
 
 void Parameters::reset() noexcept
 {
+	for (auto& ambience : ambienceParams)
+	{
+		ambience.volume = 0.0f;
+		ambience.volumeSmoother.setCurrentAndTargetValue(
+			juce::Decibels::decibelsToGain(ambience.volumeParam->get(), -80.0f));
+		ambience.intensity = 0.0f;
+		ambience.intensitySmoother.setCurrentAndTargetValue(ambience.intensityParam->get());
+	}
+
+	for (auto& oneShot : oneShotParams)
+	{
+		oneShot.volume = 0.0f;
+	}
 	windGain = 0.0f;
 	windGainSmoother.setCurrentAndTargetValue(
 		juce::Decibels::decibelsToGain(windGainParam->get(), -80.0f));
@@ -291,6 +328,22 @@ void Parameters::reset() noexcept
 }
 void Parameters::update() noexcept
 {
+	for (auto& ambience : ambienceParams)
+	{
+		ambience.volumeSmoother.setTargetValue(juce::Decibels::decibelsToGain(ambience.volumeParam->get(), -80.0f));
+		ambience.intensitySmoother.setTargetValue(ambience.intensityParam->get());
+	}
+
+	for (auto& oneShot : oneShotParams)
+	{
+		oneShot.volumeSmoother.setTargetValue(juce::Decibels::decibelsToGain(oneShot.volumeParam->get(), -80.0f));
+	}
+	randomThunderToggle = randomThunderToggleParam->get();
+	randomEarthquakeToggle = randomEarthquakeToggleParam->get();
+	randomBeastToggle = randomBeastToggleParam->get();
+
+
+
 	windGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(windGainParam->get(),-80.0f));
 	windCrossfadeSmoother.setTargetValue(windCrossfadeParam->get());
 
@@ -306,19 +359,19 @@ void Parameters::update() noexcept
 	waterGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(waterGainParam->get(), -80.0f));
 	waterCrossfadeSmoother.setTargetValue(waterCrossfadeParam->get());
 
-	randomThunderToggle = randomThunderToggleParam->get();
+	
 
 	minIntThunder = minIntervalThunderParam->get();
 	maxIntThunder = maxIntervalThunderParam->get();
 	randomThunderGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomThunderGainParam->get(), -80.0f));
 
-	randomEarthquakeToggle = randomEarthquakeToggleParam->get();
+	
 
 	minIntEarthquake = minIntervalEarthquakeParam->get();
 	maxIntEarthquake = maxIntervalEarthquakeParam->get();
 	randomEarthquakeGainSmoother.setTargetValue(juce::Decibels::decibelsToGain(randomEarthquakeGainParam->get(), -80.0f));
 
-	randomBeastToggle = randomBeastToggleParam->get();
+	
 
 	minIntBeast = minIntervalBeastParam->get();
 	maxIntBeast = maxIntervalBeastParam->get();
@@ -330,6 +383,16 @@ void Parameters::update() noexcept
 
 void Parameters::smoothen() noexcept
 {
+	for (auto& ambience : ambienceParams)
+	{
+		ambience.volume = ambience.volumeSmoother.getNextValue();
+		ambience.intensity = ambience.intensitySmoother.getNextValue();
+	}
+
+	for (auto& oneShot : oneShotParams)
+	{
+		oneShot.volume = oneShot.volumeSmoother.getNextValue();
+	}
 	windGain = windGainSmoother.getNextValue();
 	windCrossfade = windCrossfadeSmoother.getNextValue();
 	rainGain = rainGainSmoother.getNextValue();
