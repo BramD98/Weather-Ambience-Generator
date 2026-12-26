@@ -268,6 +268,7 @@ void Parameters::reset() noexcept
 	for (auto& oneShot : oneShotParams)
 	{
 		oneShot.volume = 0.0f;
+		oneShot.volumeSmoother.setCurrentAndTargetValue(oneShot.volumeParam->get());
 	}
 	windGain = 0.0f;
 	windGainSmoother.setCurrentAndTargetValue(
@@ -337,6 +338,9 @@ void Parameters::update() noexcept
 	for (auto& oneShot : oneShotParams)
 	{
 		oneShot.volumeSmoother.setTargetValue(juce::Decibels::decibelsToGain(oneShot.volumeParam->get(), -80.0f));
+		oneShot.random = oneShot.randomParam->get();
+		oneShot.minInterval = oneShot.minIntervalParam->get();
+		oneShot.maxInterval = oneShot.maxIntervalParam->get();
 	}
 	randomThunderToggle = randomThunderToggleParam->get();
 	randomEarthquakeToggle = randomEarthquakeToggleParam->get();
