@@ -20,6 +20,7 @@
 #include "SampleLoader.h"
 #include "OneShotSlot.h"
 #include <array>
+#include "SlotLimits.h"
 
 
 
@@ -72,8 +73,7 @@ public:
 
     void updateWeatherParameters(const WeatherFetcher::WeatherData& data);
 
-    static constexpr int amountOfAmbSlots{ 8 };
-    static constexpr int amountOfOneShotSlots{ 8 };
+
 
     std::array<AmbienceSlot,amountOfAmbSlots> ambiences;
     std::array<OneShotSlot, amountOfOneShotSlots> oneShots;

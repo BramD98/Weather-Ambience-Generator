@@ -8,6 +8,7 @@
   ==============================================================================
 */
 #include <JuceHeader.h>
+#include "SlotLimits.h"
 #pragma once
 const juce::ParameterID windGainParamID{ "windGain", 1 };
 const juce::ParameterID windCrossfadeParamID{ "windCrossfade",1 };
@@ -36,6 +37,8 @@ const juce::ParameterID maxIntervalBeastParamID{ "maxIntervalBeast" , 1 };
 const juce::ParameterID randomBeastGainParamID{ "randomBeastGain",1 };
 
 const juce::ParameterID lowpassToggleParamID{ "lowpassToggle",1 };
+
+juce::String MakeID(juce::String shortName, int slotIndex, juce::String fullName);
 
 
 

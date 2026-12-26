@@ -20,6 +20,12 @@ static void castParameter(juce::AudioProcessorValueTreeState& apvts,
 
 }
 
+juce::String MakeID(juce::String shortName, int slotIndex, juce::String fullName)
+{
+	return shortName + juce::String(slotIndex + 1) + "_" + fullName;
+}
+
+
 Parameters::Parameters(juce::AudioProcessorValueTreeState& apvts)
 {
 	//Loops
@@ -171,7 +177,32 @@ juce::AudioProcessorValueTreeState::ParameterLayout Parameters::createParameterL
 		juce::NormalisableRange<float>{ -24.f, 24.f, 0.1f, 1.0f},
 		0.0f));
 
+	for (int i{ 0 }; i < amountOfAmbSlots; ++i)
+	{
+		layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ MakeID("amb", i, "volume"),1 },
+					"Ambience " + juce::String(i + 1) + " Volume", 
+					juce::NormalisableRange<float>{-80.0f, 24.0f, 0.1f, 2.65f}, -80.0f));
 
+		layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ MakeID("amb",i,"intensity"),1 },
+					"Ambience " + juce::String(i + 1) + " Intensity",
+					juce::NormalisableRange<float>{0.0f, 1.0f, 0.01f, 1.0f},0.0f));
+	}
+
+	for (int i{ 0 }; i < amountOfOneShotSlots; ++i)
+	{
+		layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID{ MakeID("os" , i, "random"),1 },
+			"Oneshot " + juce::String(i + 1) + " Random",false));
+		layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ MakeID("os", i, "volume"),1 },
+			"Oneshot " + juce::String(i + 1) + " Volume",
+			juce::NormalisableRange<float>{-24.0f, 24.0f, 0.1f, 1.0f}, 0.0f));
+		layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ MakeID("os", i, "minInterval"),1 },
+			"Oneshot " + juce::String(i + 1) + " Min Interval",
+			juce::NormalisableRange<float>{0.0f, 600.0f, 1.0f, 1.0f},5.0f));
+		layout.add(std::make_unique<juce::AudioParameterFloat>(juce::ParameterID{ MakeID("os", i, "maxInterval"),1 },
+			"Oneshot " + juce::String(i + 1) + " Max Interval",
+			juce::NormalisableRange<float>{0.0f, 600.0f, 1.0f, 1.0f}, 15.0f));
+
+	}
 	return layout;
 
 }
