@@ -21,6 +21,7 @@
 #include "TriggerComponent.h"
 #include "WeatherAPIComponent.h"
 #include "ToggleButtonALNF.h"
+#include <vector>
 
 
 
@@ -61,11 +62,7 @@ private:
 	juce::Image openWindowImg;
 	ToggleButtonArcticLookAndFeel insideToggle;
 
-	LoopComponent windLoopComponent;
-	LoopComponent rainLoopComponent;
-	LoopComponent fireLoopComponent;
-	LoopComponent cityLoopComponent;
-	LoopComponent waterLoopComponent;
+	std::vector < std::unique_ptr < LoopComponent>> loopComponents;
 	TriggerComponent thunderComponent;
 	TriggerComponent earthquakeComponent;
 	TriggerComponent beastComponent;

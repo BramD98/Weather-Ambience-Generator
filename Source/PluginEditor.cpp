@@ -12,7 +12,7 @@
 
 //==============================================================================
 WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProcessorEditor(WeatherAmbienceGeneratorAudioProcessor& p)
-	: AudioProcessorEditor(&p), audioProcessor(p), windLoopComponent("Wind"), rainLoopComponent("Rain"), fireLoopComponent("Fire"),cityLoopComponent("City"),waterLoopComponent("Water"), 
+	: AudioProcessorEditor(&p), audioProcessor(p), 
 	thunderComponent("Thunder"),earthquakeComponent("Earthquake"), beastComponent("Beast Roar")
 {
 
@@ -26,7 +26,7 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 	insideToggle.setImages(openWindowImg, closedWindowImg);
 	setLookAndFeel(&mainLNF);
 	
-	setSize(1200, 800);
+	
 
 	
 	//Weather Fetcher
@@ -37,34 +37,15 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 		{
 			audioProcessor.updateWeatherParameters(data);
 		};
-
-	addAndMakeVisible(windLoopComponent);
-	addAndMakeVisible(rainLoopComponent);
-	addAndMakeVisible(fireLoopComponent);
-	addAndMakeVisible(cityLoopComponent);
-	addAndMakeVisible(waterLoopComponent);
-
 	
-	windLoopComponent.setIntensityAttachment(audioProcessor.apvts, windCrossfadeParamID.getParamID());
-	windLoopComponent.setGainAttachment(audioProcessor.apvts, windGainParamID.getParamID());
-	
-
-	rainLoopComponent.setIntensityAttachment(audioProcessor.apvts, rainCrossfadeParamID.getParamID());
-	rainLoopComponent.setGainAttachment(audioProcessor.apvts, rainGainParamID.getParamID());
-	
-
-	fireLoopComponent.setIntensityAttachment(audioProcessor.apvts, fireCrossfadeParamID.getParamID());
-	fireLoopComponent.setGainAttachment(audioProcessor.apvts, fireGainParamID.getParamID());
-	
-
-	cityLoopComponent.setIntensityAttachment(audioProcessor.apvts, cityCrossfadeParamID.getParamID());
-	cityLoopComponent.setGainAttachment(audioProcessor.apvts, cityGainParamID.getParamID());
-	
-
-	waterLoopComponent.setIntensityAttachment(audioProcessor.apvts, waterCrossfadeParamID.getParamID());
-	waterLoopComponent.setGainAttachment(audioProcessor.apvts, waterGainParamID.getParamID());
-	
-
+	for (int i{ 0 }; i < amountOfAmbSlots; ++i)
+	{
+		auto loop = std::make_unique<LoopComponent>("Ambience " + juce::String(i + 1));
+		addAndMakeVisible(*loop);
+		loop->setIntensityAttachment(audioProcessor.apvts, MakeID("amb", i, "intensity"));
+		loop->setGainAttachment(audioProcessor.apvts, MakeID("amb", i, "volume"));
+		loopComponents.push_back(std::move(loop));
+	}
 	
 	fileLoader.setLookAndFeel(&mainLNF);
 	addAndMakeVisible(fileLoader);
@@ -111,6 +92,8 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 	loadingLabel.setColour(juce::Label::textColourId, juce::Colours::white);
 	addChildComponent(loadingLabel);
 	startTimerHz(10);
+
+	setSize(1500, 1000);
 	
 }
 
@@ -154,7 +137,7 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 
 	// ================= TOP LOOP COMPONENTS =================
 	const int loopHeight = totalHeight * 0.40f;
-	const int numLoops = 5;
+	const int numLoops = amountOfAmbSlots;
 	const int padding = 10;
 
 	auto topRow = area.removeFromTop(loopHeight);
@@ -162,20 +145,11 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 	const int totalPadding = padding * (numLoops - 1);
 	const int loopWidth = (topRow.getWidth() - totalPadding) / numLoops;
 
-	// Wind
-	windLoopComponent.setBounds(topRow.removeFromLeft(loopWidth));
-
-	topRow.removeFromLeft(padding);
-	rainLoopComponent.setBounds(topRow.removeFromLeft(loopWidth));
-
-	topRow.removeFromLeft(padding);
-	fireLoopComponent.setBounds(topRow.removeFromLeft(loopWidth));
-
-	topRow.removeFromLeft(padding);
-	cityLoopComponent.setBounds(topRow.removeFromLeft(loopWidth));
-
-	topRow.removeFromLeft(padding);
-	waterLoopComponent.setBounds(topRow.removeFromLeft(loopWidth));
+	for (auto& loop : loopComponents)
+	{
+		loop->setBounds(topRow.removeFromLeft(loopWidth));
+		topRow.removeFromLeft(padding);
+	}
 
 	// ================= TRIGGER COMPONENTS (THUNDER, EARTHQUAKE & BEAST, MIDDLE) =================
 	const int triggerWidth = totalWidth * 0.33f;

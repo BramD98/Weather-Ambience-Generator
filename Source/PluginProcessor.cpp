@@ -235,8 +235,8 @@ bool WeatherAmbienceGeneratorAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* WeatherAmbienceGeneratorAudioProcessor::createEditor()
 {
-	//return new WeatherAmbienceGeneratorAudioProcessorEditor(*this);
-	return new juce::GenericAudioProcessorEditor(this);
+	return new WeatherAmbienceGeneratorAudioProcessorEditor(*this);
+	//return new juce::GenericAudioProcessorEditor(this);
 }
 
 //==============================================================================

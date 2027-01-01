@@ -268,7 +268,7 @@ void Parameters::reset() noexcept
 	for (auto& oneShot : oneShotParams)
 	{
 		oneShot.volume = 0.0f;
-		oneShot.volumeSmoother.setCurrentAndTargetValue(oneShot.volumeParam->get());
+		oneShot.volumeSmoother.setCurrentAndTargetValue(juce::Decibels::decibelsToGain(oneShot.volumeParam->get()));
 	}
 	windGain = 0.0f;
 	windGainSmoother.setCurrentAndTargetValue(
