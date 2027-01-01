@@ -63,9 +63,7 @@ private:
 	ToggleButtonArcticLookAndFeel insideToggle;
 
 	std::vector < std::unique_ptr < LoopComponent>> loopComponents;
-	TriggerComponent thunderComponent;
-	TriggerComponent earthquakeComponent;
-	TriggerComponent beastComponent;
+	std::vector<std::unique_ptr < TriggerComponent>> oneShotComponents;
 	WeatherAPIComponent weatherFetcherComponent;
 	FileLoader fileLoader;
 	void registerFileLoaderPlayers();

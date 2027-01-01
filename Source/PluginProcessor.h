@@ -101,7 +101,6 @@ private:
     bool loadOneShotFolder(OneShotSlot& slot, const juce::File& folder, double sampleRate);
     void ProcessSamplePlayers(juce::AudioBuffer<float>& buffer);
     float lowpassCutoffFreq = 1750.0f;
-    float calculateSmartGainCompensation();
     double loadedSampleRate = 0.0;
     SampleLoader sampleLoader; // must stay below the players: destroyed (and its thread stopped) first
     void reloadAllPlayers(double sampleRate);

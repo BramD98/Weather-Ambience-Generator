@@ -12,8 +12,7 @@
 
 //==============================================================================
 WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProcessorEditor(WeatherAmbienceGeneratorAudioProcessor& p)
-	: AudioProcessorEditor(&p), audioProcessor(p), 
-	thunderComponent("Thunder"),earthquakeComponent("Earthquake"), beastComponent("Beast Roar")
+	: AudioProcessorEditor(&p), audioProcessor(p)
 {
 
 	rotaryRingImg = juce::ImageFileFormat::loadFrom(BinaryData::RotaryRing_png, BinaryData::RotaryRing_pngSize);
@@ -63,27 +62,18 @@ WeatherAmbienceGeneratorAudioProcessorEditor::WeatherAmbienceGeneratorAudioProce
 			return audioProcessor.loadFolderIntoOneShotSlot(slot, folder);
 		};
 
-	addAndMakeVisible(thunderComponent);
-	thunderComponent.setSlot(&audioProcessor.oneShots[0]);
-	thunderComponent.setRandomToggleAttachment(audioProcessor.apvts, randomThunderToggleParamID.getParamID());
-	thunderComponent.setMinIntervalAttachment(audioProcessor.apvts, minIntervalThunderParamID.getParamID());
-	thunderComponent.setMaxIntervalAttachment(audioProcessor.apvts, maxIntervalThunderParamID.getParamID());
-	thunderComponent.setGainAttachment(audioProcessor.apvts, randomThunderGainParamID.getParamID());
+	for (int i{ 0 }; i < amountOfOneShotSlots; ++i)
+	{
+		auto oneShot = std::make_unique<TriggerComponent>("Oneshot " + juce::String(i + 1));
+		addAndMakeVisible(*oneShot);
+		oneShot->setSlot(&audioProcessor.oneShots[i]);
+		oneShot->setRandomToggleAttachment(audioProcessor.apvts, MakeID("os",i,"random"));
+		oneShot->setMinIntervalAttachment(audioProcessor.apvts, MakeID("os", i, "minInterval"));
+		oneShot->setMaxIntervalAttachment(audioProcessor.apvts, MakeID("os", i, "maxInterval"));
+		oneShot->setGainAttachment(audioProcessor.apvts, MakeID("os", i, "volume"));
+		oneShotComponents.push_back(std::move(oneShot));
+	}
 
-	addAndMakeVisible(earthquakeComponent);
-	earthquakeComponent.setSlot(&audioProcessor.oneShots[1]);
-	earthquakeComponent.setRandomToggleAttachment(audioProcessor.apvts, randomEarthquakeToggleParamID.getParamID());
-	earthquakeComponent.setMinIntervalAttachment(audioProcessor.apvts, minIntervalEarthquakeParamID.getParamID());
-	earthquakeComponent.setMaxIntervalAttachment(audioProcessor.apvts, maxIntervalEarthquakeParamID.getParamID());
-	earthquakeComponent.setGainAttachment(audioProcessor.apvts, randomEarthquakeGainParamID.getParamID());
-
-	addAndMakeVisible(beastComponent);
-	beastComponent.setSlot(&audioProcessor.oneShots[2]);
-	beastComponent.setRandomToggleAttachment(audioProcessor.apvts, randomBeastToggleParamID.getParamID());
-	beastComponent.setMinIntervalAttachment(audioProcessor.apvts, minIntervalBeastParamID.getParamID());
-	beastComponent.setMaxIntervalAttachment(audioProcessor.apvts, maxIntervalBeastParamID.getParamID());
-	beastComponent.setGainAttachment(audioProcessor.apvts, randomBeastGainParamID.getParamID());
-	
 	insideToggle.attachToParameter(audioProcessor.apvts, lowpassToggleParamID.getParamID());
 	addAndMakeVisible(insideToggle);
 
@@ -130,13 +120,13 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 	const int totalWidth = area.getWidth();
 
 	// ================= TITLE =================
-	const int titleHeight = totalHeight * 0.10f;
+	const int titleHeight = 96;
 	auto titleArea = area.removeFromTop(titleHeight);
 	titleLabel.setBounds(titleArea);
 	loadingLabel.setBounds(titleArea.withTrimmedLeft(titleArea.getWidth() - 200));
 
-	// ================= TOP LOOP COMPONENTS =================
-	const int loopHeight = totalHeight * 0.40f;
+	// ================= LOOP PANELS (1 row) =================
+	const int loopHeight = totalHeight * 0.32f;
 	const int numLoops = amountOfAmbSlots;
 	const int padding = 10;
 
@@ -151,46 +141,33 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 		topRow.removeFromLeft(padding);
 	}
 
-	// ================= TRIGGER COMPONENTS (THUNDER, EARTHQUAKE & BEAST, MIDDLE) =================
-	const int triggerWidth = totalWidth * 0.33f;
-	const int triggerHeight = 180;
-	const int triggerPadding = 15;  // Padding between components
-
+	// ================= ONE-SHOT PANELS (2 rows of 4) =================
 	const int fileLoaderHeight = totalHeight * 0.20f;
-	const int spaceBetween = area.getHeight() - fileLoaderHeight;
-	const int triggerTopPadding = (spaceBetween - triggerHeight) / 2;
+	const int perRow = 4;
+	const int gap = 10;
 
-	auto triggerArea = area;
-	triggerArea.removeFromTop(triggerTopPadding);
+	// What's left between the loop panels and the bottom part
+	auto triggerArea = area.withTrimmedBottom(fileLoaderHeight).reduced(0, gap);
+	const int triggerWidth = (triggerArea.getWidth() - gap * (perRow - 1)) / perRow;
+	const int triggerHeight = (triggerArea.getHeight() - gap) / 2;
 
-	// Thunder (left)
-	thunderComponent.setBounds(
-		triggerArea.removeFromLeft(triggerWidth).removeFromTop(triggerHeight)
-	);
+	for (int i{ 0 }; i < amountOfOneShotSlots; ++i)
+	{
+		const int column = i % perRow;   // 0 1 2 3 0 1 2 3
+		const int row = i / perRow;      // 0 0 0 0 1 1 1 1
 
-	// Padding between thunder and earthquake
-	triggerArea.removeFromLeft(triggerPadding);
+		const int x = triggerArea.getX() + column * (triggerWidth + gap);
+		const int y = triggerArea.getY() + row * (triggerHeight + gap);
 
-	// Earthquake (middle)
-	earthquakeComponent.setBounds(
-		triggerArea.removeFromLeft(triggerWidth).removeFromTop(triggerHeight)
-	);
+		oneShotComponents[i]->setBounds(x, y, triggerWidth, triggerHeight);
+	}
 
-	// Padding between earthquake and beast
-	triggerArea.removeFromLeft(triggerPadding);
-
-	// Beast (right)
-	beastComponent.setBounds(
-		triggerArea.removeFromLeft(triggerWidth).removeFromTop(triggerHeight)
-	);
-
+	// ================= BOTTOM: FILES, INSIDE TOGGLE, WEATHER =================
 	auto bottomArea = getLocalBounds().reduced(20);
 	bottomArea.removeFromTop(totalHeight - fileLoaderHeight);
 
-	// Padding between bottom components
 	const int bottomPadding = 15;
 
-	// Split into left / middle / right
 	auto fileLoaderArea = bottomArea.removeFromLeft(totalWidth * 0.40f);
 	bottomArea.removeFromLeft(bottomPadding);
 
@@ -199,19 +176,14 @@ void WeatherAmbienceGeneratorAudioProcessorEditor::resized()
 
 	auto weatherArea = bottomArea; // remaining space (right)
 
-	// Apply padding inside each area
 	fileLoader.setBounds(fileLoaderArea.reduced(10));
 	weatherFetcherComponent.setBounds(weatherArea.reduced(10));
 
-	// Center the inside toggle inside its slot
+	// Square toggle, centred in its area
 	insideToggle.setBounds(
-		insideToggleArea
-		.withSizeKeepingCentre(
-			insideToggleArea.getHeight(),   // square toggle
-			insideToggleArea.getHeight()
-		)
-		.reduced(0)
-	);
+		insideToggleArea.withSizeKeepingCentre(
+			insideToggleArea.getHeight(),
+			insideToggleArea.getHeight()));
 }
 
 void WeatherAmbienceGeneratorAudioProcessorEditor::registerFileLoaderPlayers()

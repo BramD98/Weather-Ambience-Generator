@@ -206,12 +206,6 @@ void WeatherAmbienceGeneratorAudioProcessor::processBlock(juce::AudioBuffer<floa
 	}
 
 	ProcessSamplePlayers(buffer);
-
-	float compensation = calculateSmartGainCompensation();
-	if (compensation < 1.0f)
-	{
-		buffer.applyGain(compensation);
-	}
 	juce::dsp::AudioBlock<float> block(buffer);
 
 	juce::dsp::ProcessContextReplacing<float> context(block);
@@ -396,12 +390,14 @@ void WeatherAmbienceGeneratorAudioProcessor::updateWeatherParameters(const Weath
 	float windGainDB = juce::Decibels::gainToDecibels(audioParams.windGain, -80.0f);
 	float rainGainDB = juce::Decibels::gainToDecibels(audioParams.rainGain, -80.0f);
 
+	const int windSlot{ 0 };
+	const int rainSlot{ 1 };
 
 	// Update APVTS parameters directly (this is called from message thread, so it's safe)
-	auto* windCrossfadeParam = apvts.getParameter(windCrossfadeParamID.getParamID());
-	auto* windGainParam = apvts.getParameter(windGainParamID.getParamID());
-	auto* rainCrossfadeParam = apvts.getParameter(rainCrossfadeParamID.getParamID());
-	auto* rainGainParam = apvts.getParameter(rainGainParamID.getParamID());
+	auto* windCrossfadeParam = apvts.getParameter(MakeID("amb", windSlot, "intensity"));
+	auto* windGainParam = apvts.getParameter(MakeID("amb", windSlot, "volume"));
+	auto* rainCrossfadeParam = apvts.getParameter(MakeID("amb", rainSlot, "intensity"));
+	auto* rainGainParam = apvts.getParameter(MakeID("amb", rainSlot, "volume"));
 
 	if (windCrossfadeParam && windGainParam && rainCrossfadeParam && rainGainParam)
 	{
@@ -428,29 +424,6 @@ void WeatherAmbienceGeneratorAudioProcessor::updateWeatherParameters(const Weath
 	{
 		DBG("ERROR: Could not get parameters!");
 	}
-}
-
-float WeatherAmbienceGeneratorAudioProcessor::calculateSmartGainCompensation()
-{
-
-	int activeCount = 0;
-	const float activeThreshold = juce::Decibels::decibelsToGain(-40.0f); // dB as linear gain
-
-	if (params.windGain > activeThreshold) activeCount++;
-	if (params.rainGain > activeThreshold) activeCount++;
-	if (params.fireGain > activeThreshold) activeCount++;
-	if (params.cityGain > activeThreshold) activeCount++;
-	if (params.waterGain > activeThreshold) activeCount++;
-
-
-	if (activeCount >= 3)
-	{
-		// Gentle reduction: -1.5 dB for 3 elements, -3 dB for 4, -4.5 dB for 5
-		float compensationDb = -1.5f * (activeCount - 2);
-		return juce::Decibels::decibelsToGain(compensationDb);
-	}
-
-	return 1.0f; // No compensation needed
 }
 
 void WeatherAmbienceGeneratorAudioProcessor::reloadAllPlayers(double sampleRate)
